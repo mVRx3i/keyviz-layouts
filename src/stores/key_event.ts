@@ -143,17 +143,35 @@ const createKeyEventStore = createSyncedStore<KeyEventStore>(
         },
         onKeyPress(event: RawKeyEvent) {
             const state = get();
-            // 0. track physical state
+
+            // Windows reports AltGr as a synthetic left Control press followed
+            // by a right Alt press. Collapse that pair so the overlay shows a
+            // single "Alt Gr" keycap instead of "Ctrl + Alt Gr".
             const pressedKeys = [...state.pressedKeys];
+            let groups = [...state.groups];
+            if (event.name === RawKey.AltGr && pressedKeys[pressedKeys.length - 1] === RawKey.ControlLeft) {
+                pressedKeys.pop();
+                const last = groups.length - 1;
+                const lastKey = last >= 0 ? groups[last].keys[groups[last].keys.length - 1] : undefined;
+                if (lastKey?.name === RawKey.ControlLeft) {
+                    const keys = groups[last].keys.slice(0, -1);
+                    if (keys.length > 0) {
+                        groups[last] = { ...groups[last], keys };
+                    } else {
+                        groups = groups.slice(0, -1);
+                    }
+                }
+            }
+
+            // 0. track physical state
             pressedKeys.push(event.name);
 
             // 1. filter event
             if (state.filter !== "none" && state.ignoreEvent(pressedKeys)) {
-                set({ pressedKeys });
+                set({ pressedKeys, groups });
                 return;
             }
 
-            let groups = [...state.groups];
             const last = groups.length - 1;
             const key = new KeyEvent(event.name);
 
