@@ -1,3 +1,4 @@
+import { fontStack } from "@/lib/fonts";
 import { getKeyDisplay } from "@/lib/keymaps";
 import { easeInOutExpo } from "@/lib/utils";
 import { useKeyStyle } from "@/stores/key_style";
@@ -18,7 +19,11 @@ export const MinimalKeycap = ({ event, isPressed }: KeycapProps) => {
         fontSize: text.size,
         textTransform: text.caps,
         gap: ".1em",
+        fontFamily: fontStack(text.fontFamily),
+        fontWeight: text.boldText ? 700 : 400,
     };
+
+    const iconStrokeWidth = text.boldIcons ? text.iconStrokeWidth : undefined;
 
     const label = display.shortLabel ?? display.label;
     let child = <>{label}</>;
@@ -26,10 +31,10 @@ export const MinimalKeycap = ({ event, isPressed }: KeycapProps) => {
     if (event.isModifier() && layout.showIcon && display.icon) {
         const Icon = display.icon;
         if (text.variant === "icon" || event.isArrow()) {
-            child = <Icon color={color} size={text.size} />;
+            child = <Icon color={color} size={text.size} strokeWidth={iconStrokeWidth} />;
         } else {
             child = <>
-                <Icon color={color} size={text.size} />
+                <Icon color={color} size={text.size} strokeWidth={iconStrokeWidth} />
                 <div style={{ ...textStyle }}>
                     {text.variant === "text" ? display.label : label}
                 </div>

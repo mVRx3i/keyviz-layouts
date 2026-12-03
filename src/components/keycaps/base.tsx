@@ -1,3 +1,4 @@
+import { fontStack } from "@/lib/fonts";
 import { getKeyDisplay } from "@/lib/keymaps";
 import { useKeyStyle } from "@/stores/key_style";
 import { KeyEvent } from "@/types/event";
@@ -16,7 +17,11 @@ export const KeycapBase = ({ event }: { event: KeyEvent }) => {
     lineHeight: 1.2,
     fontSize: text.size,
     textTransform: text.caps,
+    fontFamily: fontStack(text.fontFamily),
+    fontWeight: text.boldText ? 700 : 400,
   };
+
+  const iconStrokeWidth = text.boldIcons ? text.iconStrokeWidth : undefined;
 
   const label = text.variant === "text-short"
     ? display.shortLabel ?? display.label
@@ -32,7 +37,7 @@ export const KeycapBase = ({ event }: { event: KeyEvent }) => {
         className="w-full h-full flex"
         style={{ alignItems: flexAlignment.alignItems, justifyContent: flexAlignment.justifyContent }}
       >
-        <Icon color={textColor} size={text.size * 0.8} />
+        <Icon color={textColor} size={text.size * 0.8} strokeWidth={iconStrokeWidth} />
       </div>;
     } else {
       const alignItems = event.isModifier()
@@ -43,7 +48,7 @@ export const KeycapBase = ({ event }: { event: KeyEvent }) => {
         className="w-full h-full flex flex-col justify-between"
         style={{ alignItems }}
       >
-        <Icon color={textColor} size={text.size * 0.5} />
+        <Icon color={textColor} size={text.size * 0.5} strokeWidth={iconStrokeWidth} />
         <div style={{ ...textStyle, fontSize: text.size * 0.5 }}>
           {label}
         </div>
@@ -63,7 +68,7 @@ export const KeycapBase = ({ event }: { event: KeyEvent }) => {
       }}
     >
       <span>{display.symbol}</span>
-      <span className="font-semibold">{display.label}</span>
+      <span style={{ fontWeight: text.boldText ? 700 : 600 }}>{display.label}</span>
     </div>
   }
   // ───────────── Numpad ─────────────

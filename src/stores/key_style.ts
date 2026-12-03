@@ -49,6 +49,10 @@ export interface TextSettings {
     caps: "uppercase" | "capitalize" | "lowercase";
     variant: "icon" | "text" | "text-short";
     alignment: Alignment;
+    fontFamily: string;
+    boldText: boolean;
+    boldIcons: boolean;
+    iconStrokeWidth: number;
 }
 
 export interface BorderSettings {
@@ -103,66 +107,79 @@ interface KeyStyleActions {
 
 export type KeyStyleStore = KeyStyleState & KeyStyleActions;
 
+const defaultKeyStyleState: KeyStyleState = {
+    keyboardLayout: "us",
+    appearance: {
+        monitor: null,
+        flexDirection: "column",
+        alignment: "bottom-center",
+        marginX: 100,
+        marginY: 100,
+        animation: "fade",
+        animationDuration: 0.25,
+        style: "lowprofile",
+    },
+    layout: {
+        showIcon: true,
+        showSymbol: true,
+        showPressCount: true,
+        iconAlignment: "flex-end",
+    },
+    color: {
+        color: "#ffffff",
+        secondaryColor: "#1a1a1a",
+        useGradient: true,
+    },
+    modifier: {
+        highlight: false,
+        color: "#3a86ff",
+        secondaryColor: "#000000",
+        textColor: "#000000",
+        borderColor: "#000000",
+    },
+    text: {
+        size: 32,
+        color: "#000000",
+        caps: "capitalize",
+        variant: "text-short",
+        alignment: "center",
+        fontFamily: "Inter Variable",
+        boldText: false,
+        boldIcons: false,
+        iconStrokeWidth: 2.25,
+    },
+    border: {
+        enabled: true,
+        width: 2,
+        color: "#1a1a1a",
+        radius: 0.5,
+    },
+    background: {
+        enabled: true,
+        color: "#ffffff99",
+    },
+    mouse: {
+        showClicks: false,
+        size: 150,
+        color: "#009dff",
+        keepHighlight: false,
+        showIndicator: true,
+        keepIndicator: true,
+        indicatorSize: 50,
+        indicatorOffsetX: 50,
+        indicatorOffsetY: 50,
+    },
+};
+
+const mergeSection = <T extends object>(defaults: T, persisted: Partial<T> | undefined): T => ({
+    ...defaults,
+    ...(persisted ?? {}),
+});
+
 const createKeyStyleStore = createSyncedStore<KeyStyleStore>(
     KEY_STYLE_STORE,
     (set, get) => ({
-        keyboardLayout: "us",
-        appearance: {
-            monitor: null,
-            flexDirection: "column",
-            alignment: "bottom-center",
-            marginX: 100,
-            marginY: 100,
-            animation: "fade",
-            animationDuration: 0.25,
-            style: "lowprofile",
-        },
-        layout: {
-            showIcon: true,
-            showSymbol: true,
-            showPressCount: true,
-            iconAlignment: "flex-end",
-        },
-        color: {
-            color: "#ffffff",
-            secondaryColor: "#1a1a1a",
-            useGradient: true,
-        },
-        modifier: {
-            highlight: false,
-            color: "#3a86ff",
-            secondaryColor: "#000000",
-            textColor: "#000000",
-            borderColor: "#000000",
-        },
-        text: {
-            size: 32,
-            color: "#000000",
-            caps: "capitalize",
-            variant: "text-short",
-            alignment: "center",
-        },
-        border: {
-            enabled: true,
-            width: 2,
-            color: "#1a1a1a",
-            radius: 0.5,
-        },
-        background: {
-            enabled: true,
-            color: "#ffffff99",
-        },
-        mouse: {
-            showClicks: false,
-            size: 150,
-            color: "#009dff",
-            keepHighlight: false,
-            showIndicator: true,
-            keepIndicator: true,
-            indicatorSize: 50,
-            indicatorOffsetX: 50,
-            indicatorOffsetY: 50,
-        },
+        ...defaultKeyStyleState,
 
         setKeyboardLayout: (keyboardLayout) => set({ keyboardLayout }),
         setAppearance: (appearance) => set((state) => ({ appearance: { ...state.appearance, ...appearance } })),
@@ -197,14 +214,14 @@ const createKeyStyleStore = createSyncedStore<KeyStyleStore>(
                     return;
                 }
                 set(() => ({
-                    appearance: parsedData.appearance,
-                    layout: parsedData.layout,
-                    color: parsedData.color,
-                    modifier: parsedData.modifier,
-                    text: parsedData.text,
-                    border: parsedData.border,
-                    background: parsedData.background,
-                    mouse: parsedData.mouse,
+                    appearance: mergeSection(defaultKeyStyleState.appearance, parsedData.appearance),
+                    layout: mergeSection(defaultKeyStyleState.layout, parsedData.layout),
+                    color: mergeSection(defaultKeyStyleState.color, parsedData.color),
+                    modifier: mergeSection(defaultKeyStyleState.modifier, parsedData.modifier),
+                    text: mergeSection(defaultKeyStyleState.text, parsedData.text),
+                    border: mergeSection(defaultKeyStyleState.border, parsedData.border),
+                    background: mergeSection(defaultKeyStyleState.background, parsedData.background),
+                    mouse: mergeSection(defaultKeyStyleState.mouse, parsedData.mouse),
                 }));
                 toast.success("Imported successfully", { description: filePath });
             } catch (err) {
@@ -246,11 +263,22 @@ const createKeyStyleStore = createSyncedStore<KeyStyleStore>(
         // The keyboard layout is persisted by the Rust side, which detects the
         // system layout once. Keeping it out of this store avoids hydration
         // races between the two sources of truth.
-        merge: (persistedState, currentState) => ({
-            ...currentState,
-            ...(persistedState as Partial<KeyStyleStore>),
-            keyboardLayout: currentState.keyboardLayout,
-        }),
+        merge: (persistedState, currentState) => {
+            const persisted = persistedState as Partial<KeyStyleStore> | undefined;
+            return {
+                ...currentState,
+                ...(persisted ?? {}),
+                keyboardLayout: currentState.keyboardLayout,
+                appearance: mergeSection(defaultKeyStyleState.appearance, persisted?.appearance),
+                layout: mergeSection(defaultKeyStyleState.layout, persisted?.layout),
+                color: mergeSection(defaultKeyStyleState.color, persisted?.color),
+                modifier: mergeSection(defaultKeyStyleState.modifier, persisted?.modifier),
+                text: mergeSection(defaultKeyStyleState.text, persisted?.text),
+                border: mergeSection(defaultKeyStyleState.border, persisted?.border),
+                background: mergeSection(defaultKeyStyleState.background, persisted?.background),
+                mouse: mergeSection(defaultKeyStyleState.mouse, persisted?.mouse),
+            };
+        },
         partialize: (state) => {
             const persistedState: Partial<KeyStyleStore> = { ...state };
             delete persistedState.keyboardLayout;

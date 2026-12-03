@@ -1,3 +1,4 @@
+import { fontStack } from "@/lib/fonts";
 import { useKeyStyle } from "@/stores/key_style";
 import { motion } from "motion/react";
 
@@ -14,6 +15,7 @@ export const PressCount = ({ count }: { count: number }) => {
         color: color,
         backgroundColor: text.color,
         fontSize: text.size * 0.4,
+        fontFamily: fontStack(text.fontFamily),
         borderRadius: `${borderRadius * 100}%`,
     }
 

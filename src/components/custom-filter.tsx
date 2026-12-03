@@ -1,4 +1,5 @@
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { fontStack } from "@/lib/fonts";
 import { getKeyDisplay, keymaps } from "@/lib/keymaps";
 import { cn } from "@/lib/utils";
 import { useKeyEvent } from "@/stores/key_event";
@@ -29,6 +30,7 @@ const ButtonKey: React.FC<{
   const allowedKeys = useKeyEvent(state => state.allowedKeys);
   const setAllowedKeys = useKeyEvent(state => state.setAllowedKeys);
   const keyboardLayout = useKeyStyle(state => state.keyboardLayout);
+  const text = useKeyStyle(state => state.text);
   const context = useContext(KeyboardContext);
 
   if (!context) {
@@ -100,6 +102,8 @@ const ButtonKey: React.FC<{
         boxShadow: enabled
           ? '0 1px 2px 0 var(--shadow-color), inset 0 1px 1px 0 var(--highlight-color)'
           : '0 1px 2px 0 var(--shadow-color) inset',
+        fontFamily: fontStack(text.fontFamily),
+        fontWeight: text.boldText ? 700 : 400,
       }}
     >
       {content}

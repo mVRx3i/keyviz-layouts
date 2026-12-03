@@ -10,8 +10,8 @@ use tauri::{
 
 mod app;
 use app::commands::{
-    detect_keyboard_layout, get_keyboard_layout, log, set_keyboard_layout, set_locale,
-    set_main_window_monitor, set_toggle_shortcut,
+    detect_keyboard_layout, get_keyboard_layout, list_font_families, log, set_keyboard_layout,
+    set_locale, set_main_window_monitor, set_toggle_shortcut,
 };
 use app::event::start_listener;
 use app::state::{tray_labels, AppState, TrayMenuItems};
@@ -117,7 +117,8 @@ pub fn run() {
             set_main_window_monitor,
             get_keyboard_layout,
             set_keyboard_layout,
-            detect_keyboard_layout
+            detect_keyboard_layout,
+            list_font_families
         ])
         .build(tauri::generate_context!())
         .expect("error while building tauri application");

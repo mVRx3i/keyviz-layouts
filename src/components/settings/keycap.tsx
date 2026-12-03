@@ -13,6 +13,7 @@ import { AlignHorizontalCenterIcon, AlignLeftIcon, AlignRightIcon, Download01Ico
 import { HugeiconsIcon } from "@hugeicons/react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuTrigger } from "../ui/dropdown-menu";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "../ui/collapsible";
+import { FontPicker } from "./font-picker";
 import { useTranslation } from 'react-i18next'
 
 export interface KeycapTheme {
@@ -296,6 +297,65 @@ export const KeycapSettings = () => {
                         </Item>
                     </ItemGroup>
                 </ItemGrid>
+                <Item variant="muted">
+                    <ItemContent>
+                        <ItemTitle>{t('font', 'Font')}</ItemTitle>
+                        <ItemDescription>
+                            {t('fontDescription', 'Only affects keycap text, not icons. Decorative fonts may overflow; reduce the size if needed.')}
+                        </ItemDescription>
+                    </ItemContent>
+                    <ItemActions>
+                        <FontPicker
+                            value={text.fontFamily}
+                            onChange={(fontFamily) => setTextStyle({ fontFamily })}
+                        />
+                    </ItemActions>
+                </Item>
+                <ItemGrid>
+                    <Item variant="muted">
+                        <ItemContent>
+                            <ItemTitle>{t('boldText', 'Bold Text')}</ItemTitle>
+                            <ItemDescription>{t('boldTextDescription', 'Make keycap labels and symbols bolder.')}</ItemDescription>
+                        </ItemContent>
+                        <ItemActions>
+                            <Switch
+                                checked={text.boldText}
+                                onCheckedChange={(boldText) => setTextStyle({ boldText })}
+                            />
+                        </ItemActions>
+                    </Item>
+                    <Item variant="muted">
+                        <ItemContent>
+                            <ItemTitle>{t('boldIcons', 'Bold Icons')}</ItemTitle>
+                            <ItemDescription>{t('boldIconsDescription', 'Use a thicker stroke for keycap icons.')}</ItemDescription>
+                        </ItemContent>
+                        <ItemActions>
+                            <Switch
+                                checked={text.boldIcons}
+                                onCheckedChange={(boldIcons) => setTextStyle({ boldIcons })}
+                            />
+                        </ItemActions>
+                    </Item>
+                </ItemGrid>
+                {
+                    text.boldIcons &&
+                    <Item variant="muted">
+                        <ItemContent>
+                            <ItemTitle>{t('iconStrokeWidth', 'Icon Stroke Width')}</ItemTitle>
+                        </ItemContent>
+                        <ItemActions>
+                            <Slider
+                                min={1.5}
+                                max={3}
+                                step={0.05}
+                                value={[text.iconStrokeWidth]}
+                                onValueChange={(value) => setTextStyle({ iconStrokeWidth: value[0] })}
+                                className="w-40 h-8 mx-2"
+                            />
+                            <Label className="w-[4ch] font-mono text-right">{text.iconStrokeWidth.toFixed(2)}</Label>
+                        </ItemActions>
+                    </Item>
+                }
                 <ItemGrid>
                     <Item variant="muted" className={modifier.highlight ? "" : "col-span-2"}>
                         <ItemContent>

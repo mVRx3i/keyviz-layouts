@@ -65,6 +65,83 @@ pub fn detect_keyboard_layout(app: tauri::AppHandle) -> Result<String, String> {
     Ok(layout)
 }
 
+/// Lists the font families installed on the system.
+///
+/// The settings window uses this to offer every font available on the machine
+/// instead of a fixed list. Only Windows can enumerate them through GDI; other
+/// platforms get a small, sensible fallback list.
+#[cfg(target_os = "windows")]
+#[tauri::command]
+pub fn list_font_families() -> Result<Vec<String>, String> {
+    use windows::Win32::Foundation::{HWND, LPARAM};
+    use windows::Win32::Graphics::Gdi::{
+        EnumFontFamiliesExW, GetDC, ReleaseDC, DEFAULT_CHARSET, LOGFONTW, TEXTMETRICW,
+    };
+
+    unsafe extern "system" fn collect_font(
+        logfont: *const LOGFONTW,
+        _text_metric: *const TEXTMETRICW,
+        _font_type: u32,
+        lparam: LPARAM,
+    ) -> i32 {
+        let fonts = &mut *(lparam.0 as *mut Vec<String>);
+        let face_name = &(*logfont).lfFaceName;
+        let length = face_name
+            .iter()
+            .position(|character| *character == 0)
+            .unwrap_or(face_name.len());
+        let name = String::from_utf16_lossy(&face_name[..length]);
+
+        // Names starting with '@' are vertical-writing variants of the same
+        // family, so they are not useful in a regular font picker.
+        if !name.is_empty() && !name.starts_with('@') {
+            fonts.push(name);
+        }
+
+        1
+    }
+
+    unsafe {
+        let hdc = GetDC(HWND(0));
+        if hdc.is_invalid() {
+            return Err("Failed to get a device context for font enumeration".to_string());
+        }
+
+        let logfont = LOGFONTW {
+            lfCharSet: DEFAULT_CHARSET,
+            ..Default::default()
+        };
+        let mut fonts: Vec<String> = Vec::new();
+
+        EnumFontFamiliesExW(
+            hdc,
+            &logfont,
+            Some(collect_font),
+            LPARAM(&mut fonts as *mut _ as isize),
+            0,
+        );
+        ReleaseDC(HWND(0), hdc);
+
+        fonts.sort_by_key(|font| font.to_lowercase());
+        fonts.dedup_by(|left, right| left.eq_ignore_ascii_case(right));
+
+        Ok(fonts)
+    }
+}
+
+#[cfg(not(target_os = "windows"))]
+#[tauri::command]
+pub fn list_font_families() -> Result<Vec<String>, String> {
+    Ok(vec![
+        "Inter Variable".to_string(),
+        "Arial".to_string(),
+        "Helvetica".to_string(),
+        "Verdana".to_string(),
+        "Georgia".to_string(),
+        "Courier New".to_string(),
+    ])
+}
+
 #[tauri::command]
 pub fn set_main_window_monitor(app: tauri::AppHandle, monitor_name: String) {
     let state = app.state::<Mutex<AppState>>();
