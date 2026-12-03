@@ -1,11 +1,11 @@
 import { useState } from "react";
 
 import { AboutPage, AppearanceSettings, GeneralSettings, KeycapSettings, MouseSettings } from "@/components/settings";
-import { VERSION } from "@/components/settings/about";
 import { ThemeModeToggle } from "@/components/theme-mode-toggle";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import { SidebarItem } from "@/components/ui/sidebar-item";
+import { useAppVersion } from "@/hooks/use-app-version";
 import { ComputerIcon, InformationSquareIcon, KeyboardIcon, Mouse09Icon, Settings03Icon } from "@hugeicons/core-free-icons";
 import { useTranslation } from 'react-i18next'
 
@@ -18,6 +18,7 @@ const sideBar = [
 
 const Settings = () => {
     const { t } = useTranslation()
+    const version = useAppVersion()
     const [activeTab, setActiveTab] = useState(sideBar[0].titleKey);
 
     return (
@@ -27,7 +28,7 @@ const Settings = () => {
                     <img src="./logo.svg" alt={t('logo', 'logo')} className="w-8 h-8" />
                     <div className="flex flex-col gap-y-0.5">
                         <h1 className="text-sm font-semibold">{t('keyviz', 'Keyviz')}</h1>
-                        <p className="text-xs text-gray-400">v{VERSION}-beta</p>
+                        <p className="text-xs text-gray-400">v{version || "..."}</p>
                     </div>
                 </div>
                 {

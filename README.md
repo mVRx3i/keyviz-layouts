@@ -1,22 +1,21 @@
-# [Keyviz](https://keyviz.org)
+# [Keyviz Layouts](https://github.com/mVRx3i/keyviz-layouts)
 
 <div>
-   <img src="https://img.shields.io/github/v/release/mulaRahul/keyviz?style=flat-square" alt="Releases">
-   <img src="https://img.shields.io/github/downloads/mulaRahul/keyviz/total?style=flat-square" alt="Downloads">
-   <img src="https://img.shields.io/github/stars/mulaRahul/keyviz?style=flat-square" alt="Stars">
-   <img src="https://img.shields.io/github/license/mulaRahul/keyviz?style=flat-square" alt="License">
-   <img src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS-lightgrey?style=flat-square" alt="Platform Support">
+   <img src="https://img.shields.io/github/v/release/mVRx3i/keyviz-layouts?style=flat-square" alt="Fork Releases">
+   <img src="https://img.shields.io/github/downloads/mVRx3i/keyviz-layouts/total?style=flat-square" alt="Downloads">
+   <img src="https://img.shields.io/github/license/mVRx3i/keyviz-layouts?style=flat-square" alt="License">
+   <img src="https://img.shields.io/badge/platform-Windows-lightgrey?style=flat-square" alt="Platform Support">
 </div>
 
 Keyviz is a **free and open-source** tool that visualizes your keypresses and mouse actions in real-time. Let your audience know what handy shortcuts you're pressing during tutorials, presentations, collaborations, or whenever you need.
 
-> **Fork note:** This repository is a fork of [mulaRahul/keyviz](https://github.com/mulaRahul/keyviz). It keeps the upstream application and adds keyboard-layout support plus keycap typography options. The upstream project remains the original source for Keyviz.
+> **Unofficial Windows fork:** This repository is a fork of [mulaRahul/keyviz](https://github.com/mulaRahul/keyviz), based on upstream `v2.1.2` (commit `77024da`). It is maintained and tested on Windows only. For the original project, see [mulaRahul/keyviz](https://github.com/mulaRahul/keyviz).
 
 ### What this fork adds
 
-- Automatic keyboard-layout detection on Windows, with manual overrides for **US QWERTY**, **Spanish QWERTY**, and **French AZERTY**.
+- Automatic keyboard-layout detection, with manual overrides for **US QWERTY**, **Spanish QWERTY**, and **French AZERTY**.
 - Correct labels based on physical key position, independent of the interface language.
-- AltGr combinations treated as a single key event on Windows.
+- AltGr combinations treated as a single key event.
 - A searchable font picker that uses the fonts installed on your computer.
 - Separate **Bold Text** and **Bold Icons** options, plus an adjustable icon stroke width.
 - The same typography in the live overlay, press-count badge, and Custom Filter preview.
@@ -59,7 +58,7 @@ The interface language and the keyboard layout are independent. You can use Keyv
 
 ### Automatic detection
 
-On Windows, Keyviz reads the active keyboard layout from the operating system when it starts (`GetKeyboardLayout`) and maps it to one of the supported layouts:
+Keyviz reads the active keyboard layout from Windows when it starts (`GetKeyboardLayout`) and maps it to one of the supported layouts:
 
 | Windows language ID | Layout |
 | --- | --- |
@@ -67,7 +66,7 @@ On Windows, Keyviz reads the active keyboard layout from the operating system wh
 | `0x040A`, `0x0C0A` | Spanish QWERTY |
 | `0x040C` | French AZERTY |
 
-The detected layout is saved to `store.json`, so it is remembered on the next launch. If Windows reports an unknown layout, Keyviz falls back to **US QWERTY**. Automatic detection is currently implemented on Windows; other platforms start from US QWERTY.
+The detected layout is saved to `store.json`, so it is remembered on the next launch. If Windows reports an unknown layout, Keyviz falls back to **US QWERTY**.
 
 On Windows, <kbd>AltGr</kbd> is reported as a synthetic left <kbd>Ctrl</kbd> press followed by <kbd>AltGr</kbd>. Keyviz collapses that pair into a single <kbd>AltGr</kbd> key, so combinations such as <kbd>AltGr</kbd> + <kbd>E</kbd> are displayed correctly instead of showing an extra Ctrl.
 
@@ -104,27 +103,23 @@ Typography settings are saved with the rest of the keycap style. Exporting a sty
 
 ## 📥 Installation
 
-### Windows & macOS
-You can download the latest version of Keyviz from this fork's **[GitHub Releases](https://github.com/mVRx3i/keyviz-layouts/releases)** page, or from the **[upstream releases](https://github.com/mulaRahul/keyviz/releases)** page for the original application.
+Download the latest installer from the **[GitHub Releases](https://github.com/mVRx3i/keyviz-layouts/releases/latest)** page.
 
-*   **Windows:** Download the `.msi` installer, run it, and follow the steps.
-*   **macOS:** Download the `.dmg`. 
-    **Note:** Keyviz requires **Input Monitoring** and **Accessibility** permissions. Enable them here:
-    `Settings > Privacy & Security > Input Monitoring & Accessibility`
+The installer is currently **unsigned**, so Windows SmartScreen may show a warning such as *"Windows protected your PC"*. To continue, click **More info → Run anyway**.
 
-    **"keyviz.app is damaged and can't be opened" ([#420](https://github.com/mulaRahul/keyviz/issues/420)):** This is a Gatekeeper warning, not an actual corrupted download — it appears because the release isn't notarized by Apple. Move Keyviz into `/Applications` first, then clear the quarantine attribute in Terminal:
-    ```bash
-    xattr -cr /Applications/keyviz.app
-    ```
+</br>
 
-### Linux (x11)
-Keyviz is compatible with Linux using the X11 protocol. Currently, you can try it out by following the build instructions below.
+## 🔄 Versions and Updates
+
+Fork releases use calendar versions in `YY.M.D` format. For example, `26.12.3` means **3 December 2026**.
+
+Keyviz checks the latest fork release once per installed version when it starts, and you can also check manually from **Settings → About**. The update button opens the latest release page.
 
 </br>
 
 ## 🛠️ Build Instructions
 
-If you want to contribute or build the latest features from the source, ensure you have [Node.js](https://nodejs.org/) and [Tauri](https://v2.tauri.app/start) set up on your system.
+If you want to build the latest features from source, ensure you have [Node.js](https://nodejs.org/), [Rust](https://www.rust-lang.org/tools/install), and [Tauri](https://v2.tauri.app/start) set up.
 
 1.  **Clone the repository:**
     ```bash
@@ -137,21 +132,28 @@ If you want to contribute or build the latest features from the source, ensure y
     npm install
     ```
 
-3.  **Build the executable:**
+3.  **Build the Windows installer:**
     ```bash
-    npx tauri build
+    npm run tauri build -- --bundles msi
     ```
 
 <br/>
 
+## 📄 License
 
-## 💖 Support the Project
+This fork is distributed under the **GNU General Public License v3.0**. See [LICENSE](LICENSE) for the full text.
 
-*   **Star the Repo:** It helps others discover the project!
+It is based on upstream Keyviz `v2.1.2` (commit `77024da`). Modifications © 2026 mVRx3i. The original copyright and license notices are preserved.
+
+<br/>
+
+## 💖 Support the Original Project
+
+These links belong to the original Keyviz project:
+
+*   **Star the upstream repo:** [mulaRahul/keyviz](https://github.com/mulaRahul/keyviz)
 *   **GitHub Sponsors:** [Sponsor @mularahul](https://github.com/sponsors/mulaRahul)
-*   **Keyviz Pro:** Get access to exclusive features while supporting the development of this open-source project.
-
-👉 **[Upgrade to Pro at keyviz.org/pro](https://keyviz.org/pro)**
+*   **Keyviz Pro:** [keyviz.org/pro](https://keyviz.org/pro)
 
 </br>
 

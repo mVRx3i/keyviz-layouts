@@ -1,6 +1,6 @@
 [package]
 name = "keyviz"
-version = "2.1.4"
+version = "26.12.3"
 description = "A keypress and mouse visualization tool"
 authors = ["you"]
 edition = "2021"
