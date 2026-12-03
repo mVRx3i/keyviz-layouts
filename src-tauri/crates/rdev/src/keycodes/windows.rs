@@ -49,10 +49,15 @@ macro_rules! decl_keycodes {
             let key = key_from_code(keycode);
             let scancode_key = key_from_scancode(scancode);
 
-            if key == Key::AltGr || key == Key::KpDivide || key == Key::ControlRight {
+            if key == Key::AltGr
+                || key == Key::KpDivide
+                || key == Key::ControlRight
+                || key == Key::Pause
+            {
                 // note: alt and altgr have same scancode.
                 // slash and divide.
-                // left control and right control .
+                // left control and right control.
+                // pause shares its scancode with num lock.
                 key
             } else if scancode_key != Key::Unknown(scancode) {
                 // note: numpad should use scancode directly,
