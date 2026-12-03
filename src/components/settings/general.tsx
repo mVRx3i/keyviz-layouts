@@ -14,16 +14,22 @@ import { Item, ItemActions, ItemContent, ItemDescription, ItemHeader, ItemTitle 
 import { NumberInput } from '@/components/ui/number-input';
 import { Switch } from "@/components/ui/switch";
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import type { KeyboardLayout } from "@/lib/keymaps";
 import { cn } from "@/lib/utils";
 import { KeyEventState, useKeyEvent } from "@/stores/key_event";
 import { KeyStyleState, useKeyStyle } from "@/stores/key_style";
-import { ArrowHorizontalIcon, ArrowVerticalIcon, FilterHorizontalIcon, FilterIcon, InternetIcon, LayerIcon, ToggleOnIcon } from "@hugeicons/core-free-icons";
+import { ArrowHorizontalIcon, ArrowVerticalIcon, FilterHorizontalIcon, FilterIcon, InternetIcon, KeyboardIcon, LayerIcon, ToggleOnIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { CustomFilter } from '../custom-filter';
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 
+const keyboardLayoutOptions: { value: KeyboardLayout; labelKey: string; fallback: string }[] = [
+    { value: "us", labelKey: "usQwerty", fallback: "US QWERTY" },
+    { value: "es", labelKey: "spanishQwerty", fallback: "Spanish QWERTY" },
+    { value: "fr", labelKey: "frenchAzerty", fallback: "French AZERTY" },
+];
 
 export const GeneralSettings = () => {
     const { t, i18n } = useTranslation()
@@ -37,6 +43,26 @@ export const GeneralSettings = () => {
 
     const direction = useKeyStyle(state => state.appearance.flexDirection);
     const setAppearance = useKeyStyle(state => state.setAppearance);
+    const keyboardLayout = useKeyStyle(state => state.keyboardLayout);
+    const setKeyboardLayout = useKeyStyle(state => state.setKeyboardLayout);
+
+    const changeKeyboardLayout = (layout: KeyboardLayout) => {
+        invoke('set_keyboard_layout', { layout })
+            .then(() => setKeyboardLayout(layout))
+            .catch((error) => {
+                console.error("Failed to save keyboard layout:", error);
+                toast.error(t('keyboardLayoutChangeFailed', 'Failed to change keyboard layout.'));
+            });
+    };
+
+    const detectKeyboardLayout = () => {
+        invoke<string>('detect_keyboard_layout')
+            .then((layout) => setKeyboardLayout(layout as KeyboardLayout))
+            .catch((error) => {
+                console.error("Failed to detect keyboard layout:", error);
+                toast.error(t('keyboardLayoutChangeFailed', 'Failed to change keyboard layout.'));
+            });
+    };
 
     return <div className="flex flex-col gap-y-4 p-6">
         <h1 className="text-xl font-semibold">{t('general', 'General')}</h1>
@@ -69,6 +95,36 @@ export const GeneralSettings = () => {
                         </SelectGroup>
                     </SelectContent>
                 </Select>
+            </ItemActions>
+        </Item>
+
+        <Item variant="muted">
+            <ItemContent>
+                <ItemTitle>
+                    <HugeiconsIcon icon={KeyboardIcon} size="1em" /> {t('keyboardLayout', 'Keyboard layout')}
+                </ItemTitle>
+                <ItemDescription>
+                    {t('keyboardLayoutDescription', 'Labels shown on keycaps. Detected automatically; choose a layout to override.')}
+                </ItemDescription>
+            </ItemContent>
+            <ItemActions>
+                <Select value={keyboardLayout} onValueChange={(value) => changeKeyboardLayout(value as KeyboardLayout)}>
+                    <SelectTrigger className="w-40" aria-label={t('keyboardLayout', 'Keyboard layout')}>
+                        <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectGroup>
+                            {keyboardLayoutOptions.map((option) => (
+                                <SelectItem key={option.value} value={option.value}>
+                                    {t(option.labelKey, option.fallback)}
+                                </SelectItem>
+                            ))}
+                        </SelectGroup>
+                    </SelectContent>
+                </Select>
+                <Button variant="outline" size="sm" onClick={detectKeyboardLayout}>
+                    {t('detect', 'Detect')}
+                </Button>
             </ItemActions>
         </Item>
 

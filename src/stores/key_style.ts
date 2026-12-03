@@ -1,3 +1,4 @@
+import type { KeyboardLayout } from "@/lib/keymaps";
 import { Alignment } from "@/types/style";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { tauriStorage } from "./storage";
@@ -75,6 +76,7 @@ export interface MouseSettings {
 }
 
 export interface KeyStyleState {
+    keyboardLayout: KeyboardLayout;
     appearance: AppearanceSettings;
     layout: LayoutSettings;
     color: ColorSettings;
@@ -86,6 +88,7 @@ export interface KeyStyleState {
 }
 
 interface KeyStyleActions {
+    setKeyboardLayout: (keyboardLayout: KeyboardLayout) => void;
     setAppearance: (appearance: Partial<AppearanceSettings>) => void;
     setLayout: (layout: Partial<LayoutSettings>) => void;
     setColor: (color: Partial<ColorSettings>) => void;
@@ -103,6 +106,7 @@ export type KeyStyleStore = KeyStyleState & KeyStyleActions;
 const createKeyStyleStore = createSyncedStore<KeyStyleStore>(
     KEY_STYLE_STORE,
     (set, get) => ({
+        keyboardLayout: "us",
         appearance: {
             monitor: null,
             flexDirection: "column",
@@ -160,6 +164,7 @@ const createKeyStyleStore = createSyncedStore<KeyStyleStore>(
             indicatorOffsetY: 50,
         },
 
+        setKeyboardLayout: (keyboardLayout) => set({ keyboardLayout }),
         setAppearance: (appearance) => set((state) => ({ appearance: { ...state.appearance, ...appearance } })),
         setLayout: (layout) => set((state) => ({ layout: { ...state.layout, ...layout } })),
         setColor: (color) => set((state) => ({ color: { ...state.color, ...color } })),
@@ -210,7 +215,7 @@ const createKeyStyleStore = createSyncedStore<KeyStyleStore>(
         },
         export: async () => {
             const state = get();
-            const exportData: KeyStyleState = {
+            const exportData: Omit<KeyStyleState, "keyboardLayout"> = {
                 appearance: state.appearance,
                 layout: state.layout,
                 color: state.color,
@@ -238,6 +243,19 @@ const createKeyStyleStore = createSyncedStore<KeyStyleStore>(
     (config) => persist(config, {
         name: KEY_STYLE_STORE,
         storage: createJSONStorage(() => tauriStorage),
+        // The keyboard layout is persisted by the Rust side, which detects the
+        // system layout once. Keeping it out of this store avoids hydration
+        // races between the two sources of truth.
+        merge: (persistedState, currentState) => ({
+            ...currentState,
+            ...(persistedState as Partial<KeyStyleStore>),
+            keyboardLayout: currentState.keyboardLayout,
+        }),
+        partialize: (state) => {
+            const persistedState: Partial<KeyStyleStore> = { ...state };
+            delete persistedState.keyboardLayout;
+            return persistedState;
+        },
     }),
 );
 

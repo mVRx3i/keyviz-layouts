@@ -3,6 +3,7 @@ use tauri::{image::Image, include_image, menu::MenuItem, Emitter, Wry};
 use tauri_plugin_store::StoreExt;
 
 pub const SUPPORTED_LOCALES: [&str; 5] = ["en-US", "zh-CN", "zh-TW", "fr-FR", "es-ES"];
+pub const SUPPORTED_KEYBOARD_LAYOUTS: [&str; 3] = ["us", "es", "fr"];
 
 #[derive(Clone)]
 pub struct TrayMenuItems {
@@ -17,6 +18,7 @@ pub struct AppState {
     pub pressed_keys: Vec<String>,
     pub toggle_shortcut: Vec<String>,
     pub locale: String,
+    pub keyboard_layout: String,
     pub tray_menu_items: Option<TrayMenuItems>,
 
     pub monitor_name: Option<String>,
@@ -28,6 +30,7 @@ impl AppState {
     pub fn new(app: &tauri::AppHandle) -> Self {
         let mut toggle_shortcut = vec!["Shift".to_string(), "F10".to_string()];
         let mut locale = system_locale().unwrap_or_else(|| "en-US".to_string());
+        let mut saved_keyboard_layout = None;
 
         // load saved config from store
         if let Ok(store) = app.store("store.json") {
@@ -40,6 +43,15 @@ impl AppState {
                 } else {
                     "en-US".to_string()
                 };
+            }
+
+            if let Some(saved_layout) = store
+                .get("keyboard_layout")
+                .and_then(|value| value.as_str().map(str::to_owned))
+            {
+                if SUPPORTED_KEYBOARD_LAYOUTS.contains(&saved_layout.as_str()) {
+                    saved_keyboard_layout = Some(saved_layout);
+                }
             }
 
             if let Some(value) = store.get("key_event_store") {
@@ -56,11 +68,24 @@ impl AppState {
             }
         }
 
+        // Resolve the base keyboard layout once and save it as the initial
+        // choice. A later manual selection overwrites this value and takes
+        // priority on subsequent launches.
+        let keyboard_layout = saved_keyboard_layout.unwrap_or_else(|| {
+            let detected = detect_system_keyboard_layout().to_string();
+            if let Ok(store) = app.store("store.json") {
+                store.set("keyboard_layout", detected.clone());
+                let _ = store.save();
+            }
+            detected
+        });
+
         Self {
             listening: true,
             pressed_keys: vec![],
             toggle_shortcut,
             locale,
+            keyboard_layout,
             tray_menu_items: None,
             monitor_name: None,
             monitor_scale: 1.0,
@@ -127,6 +152,29 @@ impl AppState {
 
         app.emit_to("main", "listening-toggle", self.listening)
             .unwrap();
+    }
+}
+
+/// Returns the layout id used by Keyviz for the active Windows input language.
+/// The language id is derived from the process keyboard layout (the system
+/// default), never from the foreground application, so overlays stay stable.
+pub fn detect_system_keyboard_layout() -> &'static str {
+    #[cfg(target_os = "windows")]
+    {
+        let language_id = unsafe { winapi::um::winuser::GetKeyboardLayout(0) as usize } & 0xFFFF;
+        println!("Detected keyboard layout language id: 0x{language_id:04X}");
+
+        match language_id as u16 {
+            0x0409 => "us",
+            0x040A | 0x0C0A => "es",
+            0x040C => "fr",
+            _ => "us",
+        }
+    }
+
+    #[cfg(not(target_os = "windows"))]
+    {
+        "us"
     }
 }
 

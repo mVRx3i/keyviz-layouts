@@ -1,8 +1,9 @@
 use std::sync::Mutex;
 
 use tauri::{Manager, PhysicalPosition, PhysicalSize};
+use tauri_plugin_store::StoreExt;
 
-use crate::app::state::AppState;
+use crate::app::state::{detect_system_keyboard_layout, AppState, SUPPORTED_KEYBOARD_LAYOUTS};
 
 #[tauri::command]
 pub fn log(message: String) {
@@ -23,6 +24,45 @@ pub fn set_locale(app: tauri::AppHandle, locale: String) -> Result<(), String> {
         .lock()
         .map_err(|error| format!("Failed to access app state: {error}"))?;
     app_state.set_locale(&app, &locale)
+}
+
+#[tauri::command]
+pub fn get_keyboard_layout(app: tauri::AppHandle) -> Result<String, String> {
+    let state = app.state::<Mutex<AppState>>();
+    let app_state = state
+        .lock()
+        .map_err(|error| format!("Failed to access app state: {error}"))?;
+    Ok(app_state.keyboard_layout.clone())
+}
+
+#[tauri::command]
+pub fn set_keyboard_layout(app: tauri::AppHandle, layout: String) -> Result<(), String> {
+    if !SUPPORTED_KEYBOARD_LAYOUTS.contains(&layout.as_str()) {
+        return Err(format!("Unsupported keyboard layout: {layout}"));
+    }
+
+    let store = app
+        .store("store.json")
+        .map_err(|error| format!("Failed to load settings store: {error}"))?;
+    store.set("keyboard_layout", layout.clone());
+    store
+        .save()
+        .map_err(|error| format!("Failed to save keyboard layout: {error}"))?;
+
+    let state = app.state::<Mutex<AppState>>();
+    let mut app_state = state
+        .lock()
+        .map_err(|error| format!("Failed to access app state: {error}"))?;
+    app_state.keyboard_layout = layout;
+
+    Ok(())
+}
+
+#[tauri::command]
+pub fn detect_keyboard_layout(app: tauri::AppHandle) -> Result<String, String> {
+    let layout = detect_system_keyboard_layout().to_string();
+    set_keyboard_layout(app, layout.clone())?;
+    Ok(layout)
 }
 
 #[tauri::command]
