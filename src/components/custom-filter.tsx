@@ -1,7 +1,8 @@
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { keymaps } from "@/lib/keymaps";
+import { getKeyDisplay, keymaps } from "@/lib/keymaps";
 import { cn } from "@/lib/utils";
 import { useKeyEvent } from "@/stores/key_event";
+import { useKeyStyle } from "@/stores/key_style";
 import { RawKey, type RawKeyValue } from "@/types/event";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip";
@@ -27,6 +28,7 @@ const ButtonKey: React.FC<{
 }> = ({ rawKey, className = "", flexGrow = false }) => {
   const allowedKeys = useKeyEvent(state => state.allowedKeys);
   const setAllowedKeys = useKeyEvent(state => state.setAllowedKeys);
+  const keyboardLayout = useKeyStyle(state => state.keyboardLayout);
   const context = useContext(KeyboardContext);
 
   if (!context) {
@@ -35,7 +37,7 @@ const ButtonKey: React.FC<{
 
   const { isCtrlHeld, hoveredCategory, setHoveredKey } = context;
 
-  const keyData = keymaps[rawKey];
+  const keyData = getKeyDisplay(rawKey, keyboardLayout);
   const displayLabel = keyData?.shortLabel || keyData?.label || rawKey;
   const symbol = keyData?.symbol;
   const category = keyData?.category;
@@ -53,7 +55,7 @@ const ButtonKey: React.FC<{
     if (isCtrlHeld && category) {
       // Toggle all keys in the category
       const keysInCategory = Object.keys(keymaps).filter(
-        k => keymaps[k]?.category === category
+        k => getKeyDisplay(k, keyboardLayout).category === category
       );
 
       // Check if all keys in the category are enabled
@@ -120,7 +122,8 @@ export const CustomFilter = () => {
       if (!e.repeat && e.key === 'Control') {
         setIsCtrlHeld(true);
         const currentHoveredKey = hoveredKeyRef.current;
-        setHoveredCategory(currentHoveredKey ? keymaps[currentHoveredKey]?.category : undefined);
+        const keyboardLayout = useKeyStyle.getState().keyboardLayout;
+        setHoveredCategory(currentHoveredKey ? getKeyDisplay(currentHoveredKey, keyboardLayout).category : undefined);
       }
     };
 
@@ -229,6 +232,7 @@ export const CustomFilter = () => {
             {/* Row 5: ZXCV */}
             <div className="flex gap-2 justify-between w-full">
               <ButtonKey rawKey={RawKey.ShiftLeft} className="flex-5" flexGrow />
+              <ButtonKey rawKey={RawKey.IntlBackslash} />
               <ButtonKey rawKey={RawKey.KeyZ} />
               <ButtonKey rawKey={RawKey.KeyX} />
               <ButtonKey rawKey={RawKey.KeyC} />
@@ -251,6 +255,7 @@ export const CustomFilter = () => {
               <ButtonKey rawKey={RawKey.MetaLeft} className="flex-1" />
               <ButtonKey rawKey={RawKey.Space} className="flex-4" flexGrow />
               <ButtonKey rawKey={RawKey.ControlRight} className="flex-1" />
+              <ButtonKey rawKey={RawKey.AltGr} className="flex-1" />
               <ButtonKey rawKey={RawKey.LeftArrow} />
               <ButtonKey rawKey={RawKey.DownArrow} />
               <ButtonKey rawKey={RawKey.RightArrow} />

@@ -1,4 +1,5 @@
-import { keymaps } from '@/lib/keymaps';
+import { getKeyDisplay } from '@/lib/keymaps';
+import { useKeyStyle } from '@/stores/key_style';
 import { RawKey } from '@/types/event';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next'
@@ -53,6 +54,7 @@ const ShortcutRecorder: React.FC<ShortcutInputProps> = ({
   placeholder = i18next.t('clickToSetShortcut', 'Click to set shortcut')
 }) => {
   const { t } = useTranslation()
+  const keyboardLayout = useKeyStyle(state => state.keyboardLayout);
   const [isRecording, setIsRecording] = useState(false);
   const inputRef = useRef<HTMLDivElement>(null);
 
@@ -143,7 +145,7 @@ const ShortcutRecorder: React.FC<ShortcutInputProps> = ({
         ) : (
           <div className="flex gap-2">
             {value.length > 0 ? (
-              value.map(k => <KeyCap key={k} label={keymaps[k]?.label ?? k} />)
+              value.map(k => <KeyCap key={k} label={getKeyDisplay(k, keyboardLayout).label} />)
             ) : (
               <span className="text-gray-400 select-none">{placeholder}</span>
             )}

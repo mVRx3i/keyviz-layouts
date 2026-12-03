@@ -297,6 +297,11 @@ export const keymaps: Record<string, DisplayData> = {
         symbol: "|",
         category: "punctuation",
     },
+    IntlBackslash: {
+        label: "\\",
+        symbol: "|",
+        category: "punctuation",
+    },
     SemiColon: {
         label: ";",
         symbol: ":",
@@ -510,6 +515,17 @@ export const keymaps: Record<string, DisplayData> = {
     };
 });
 
+// AltGr
+['AltGr'].forEach((key) => {
+    keymaps[key] = {
+        label: "alt gr",
+        shortLabel: "alt gr",
+        glyph: "⌥",
+        icon: OptionIcon,
+        category: "modifier",
+    };
+});
+
 // Shift
 ['ShiftLeft', 'ShiftRight'].forEach((key) => {
     keymaps[key] = {
@@ -519,3 +535,91 @@ export const keymaps: Record<string, DisplayData> = {
         category: "modifier",
     };
 });
+
+// Function (may be emitted by some platforms/keyboards)
+keymaps.Function = {
+    label: "fn",
+    shortLabel: "fn",
+    category: "modifier",
+};
+
+// ───────────── Keyboard layouts ─────────────
+
+export type KeyboardLayout = "us" | "es" | "fr";
+
+// Only the keys that differ from the US QWERTY base mapping need to be listed.
+// Add new layouts here and to the selector in the General settings.
+const spanishOverrides: Record<string, Partial<DisplayData>> = {
+    BackQuote: { label: "º", symbol: "ª" },
+    Num1: { label: "1", symbol: "!" },
+    Num2: { label: "2", symbol: '"' },
+    Num3: { label: "3", symbol: "·" },
+    Num4: { label: "4", symbol: "$" },
+    Num5: { label: "5", symbol: "%" },
+    Num6: { label: "6", symbol: "&" },
+    Num7: { label: "7", symbol: "/" },
+    Num8: { label: "8", symbol: "(" },
+    Num9: { label: "9", symbol: ")" },
+    Num0: { label: "0", symbol: "=" },
+    Minus: { label: "'", symbol: "?" },
+    Equal: { label: "¡", symbol: "¿" },
+    LeftBracket: { label: "`", symbol: "^" },
+    RightBracket: { label: "+", symbol: "*" },
+    SemiColon: { label: "Ñ", symbol: undefined, category: "letter" },
+    Quote: { label: "´", symbol: "¨" },
+    BackSlash: { label: "Ç", symbol: undefined, category: "letter" },
+    IntlBackslash: { label: "<", symbol: ">" },
+    Comma: { label: ",", symbol: ";" },
+    Dot: { label: ".", symbol: ":" },
+    Slash: { label: "-", symbol: "_" },
+};
+
+const frenchOverrides: Record<string, Partial<DisplayData>> = {
+    BackQuote: { label: "²", symbol: undefined },
+    Num1: { label: "&", symbol: "1" },
+    Num2: { label: "é", symbol: "2" },
+    Num3: { label: '"', symbol: "3" },
+    Num4: { label: "'", symbol: "4" },
+    Num5: { label: "(", symbol: "5" },
+    Num6: { label: "-", symbol: "6" },
+    Num7: { label: "è", symbol: "7" },
+    Num8: { label: "_", symbol: "8" },
+    Num9: { label: "ç", symbol: "9" },
+    Num0: { label: "à", symbol: "0" },
+    Minus: { label: ")", symbol: "°" },
+    Equal: { label: "=", symbol: "+" },
+    KeyQ: { label: "A" },
+    KeyW: { label: "Z" },
+    KeyA: { label: "Q" },
+    KeyZ: { label: "W" },
+    LeftBracket: { label: "^", symbol: "¨" },
+    RightBracket: { label: "$", symbol: "£" },
+    SemiColon: { label: "M", symbol: undefined, category: "letter" },
+    Quote: { label: "ù", symbol: "%", category: "letter" },
+    BackSlash: { label: "*", symbol: "µ" },
+    IntlBackslash: { label: "<", symbol: ">" },
+    KeyM: { label: ",", symbol: "?", category: "punctuation" },
+    Comma: { label: ";", symbol: ".", category: "punctuation" },
+    Dot: { label: ":", symbol: "/", category: "punctuation" },
+    Slash: { label: "!", symbol: "§", category: "punctuation" },
+};
+
+const layoutOverrides: Record<KeyboardLayout, Record<string, Partial<DisplayData>>> = {
+    us: {},
+    es: spanishOverrides,
+    fr: frenchOverrides,
+};
+
+/**
+ * Resolves the display data for a physical key using the selected layout.
+ * Unknown keys fall back to their raw name so keycaps never render blank.
+ */
+export function getKeyDisplay(name: string, layout: KeyboardLayout = "us"): DisplayData {
+    const base = keymaps[name];
+    if (!base) {
+        return { label: name, category: "special" };
+    }
+
+    const override = layoutOverrides[layout]?.[name];
+    return override ? { ...base, ...override } : base;
+}
