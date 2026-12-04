@@ -2,7 +2,7 @@
 name = "keyviz"
 version = "26.12.3"
 description = "A keypress and mouse visualization tool"
-authors = ["you"]
+authors = ["mVRx3i"]
 edition = "2021"
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
