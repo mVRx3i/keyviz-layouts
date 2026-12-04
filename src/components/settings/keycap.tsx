@@ -356,6 +356,15 @@ export const KeycapSettings = () => {
                         </ItemActions>
                     </Item>
                 }
+                <Item variant="muted">
+                    <ItemContent>
+                        <ItemTitle>{t('highlightModifier', 'Highlight Modifier')}</ItemTitle>
+                        <ItemDescription>{t('useDifferentColorForModifierKeys', 'Use different colors for modifier keys (e.g. Alt, Shift, Ctrl). You can choose the text, key, and border colors.')}</ItemDescription>
+                    </ItemContent>
+                    <ItemActions>
+                        <Switch checked={modifier.highlight} onCheckedChange={(highlight) => setModifierStyle({ highlight })} />
+                    </ItemActions>
+                </Item>
                 <ItemGrid>
                     <Item variant="muted" className={modifier.highlight ? "" : "col-span-2"}>
                         <ItemContent>
@@ -369,7 +378,7 @@ export const KeycapSettings = () => {
                         modifier.highlight &&
                         <Item variant="muted">
                             <ItemContent>
-                                <ItemTitle>{t('modifierColor', 'Modifier Color')}</ItemTitle>
+                                <ItemTitle>{t('modifierTextColor', 'Modifier Text Color')}</ItemTitle>
                             </ItemContent>
                             <ItemActions>
                                 <ColorInput value={modifier.textColor} onChange={(textColor) => setModifierStyle({ textColor })} />
@@ -458,18 +467,9 @@ export const KeycapSettings = () => {
             appearance.style !== "minimal" &&
             <Collapsible>
                 <CollapsibleTrigger>
-                    <h2 className="text-sm text-muted-foreground font-medium">{t('color', 'Color')}</h2>
+                    <h2 className="text-sm text-muted-foreground font-medium">{t('keyColors', 'Key Colors')}</h2>
                 </CollapsibleTrigger>
                 <CollapsibleContent className="flex flex-col gap-y-4 pt-4">
-                    <Item variant="muted">
-                        <ItemContent>
-                            <ItemTitle>{t('highlightModifier', 'Highlight Modifier')}</ItemTitle>
-                            <ItemDescription>{t('useDifferentColorForModifierKeys', 'Use different color for modifier keys')}</ItemDescription>
-                        </ItemContent>
-                        <ItemActions>
-                            <Switch checked={modifier.highlight} onCheckedChange={(highlight) => setModifierStyle({ highlight })} />
-                        </ItemActions>
-                    </Item>
                     {
                         appearance.style !== "lowprofile" &&
                         <Item variant="muted">
