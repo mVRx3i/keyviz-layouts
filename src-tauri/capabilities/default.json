@@ -15,17 +15,6 @@
     "dialog:allow-open",
     "dialog:allow-save",
     "fs:allow-read-text-file",
-    "fs:allow-write-text-file",
-    {
-      "identifier": "opener:allow-open-url",
-      "allow": [
-        {
-          "url": "https://github.com/mulaRahul"
-        },
-        {
-          "url": "https://discord.gg/er9pddccyS"
-        }
-      ]
-    }
+    "fs:allow-write-text-file"
   ]
 }

@@ -2,6 +2,7 @@ export default {
   locales: [
     "en-US",
     "zh-CN",
+    "zh-TW",
     "fr-FR",
     "es-ES"
   ],
