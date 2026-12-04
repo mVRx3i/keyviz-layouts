@@ -12,7 +12,7 @@ import { useTranslation } from 'react-i18next'
 const sideBar = [
     { titleKey: "general", fallback: "General", icon: Settings03Icon },
     { titleKey: "appearance", fallback: "Appearance", icon: ComputerIcon },
-    { titleKey: "keycap", fallback: "Keycap", icon: KeyboardIcon },
+    { titleKey: "keycaps", fallback: "Keycaps", icon: KeyboardIcon },
     { titleKey: "mouse", fallback: "Mouse", icon: Mouse09Icon },
 ]
 
@@ -49,7 +49,7 @@ const Settings = () => {
             <ScrollArea className="flex-1 relative">
                 {activeTab === "general" && <GeneralSettings />}
                 {activeTab === "appearance" && <AppearanceSettings />}
-                {activeTab === "keycap" && <KeycapSettings />}
+                {activeTab === "keycaps" && <KeycapSettings />}
                 {activeTab === "mouse" && <MouseSettings />}
                 {activeTab === "about" && <AboutPage />}
             </ScrollArea>

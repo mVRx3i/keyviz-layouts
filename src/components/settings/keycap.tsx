@@ -172,7 +172,7 @@ export const KeycapSettings = () => {
     }
 
     return <div className="flex flex-col p-6 gap-y-4">
-        <h1 className="text-xl font-semibold">{t('keycap', 'Keycap')}</h1>
+        <h1 className="text-xl font-semibold">{t('keycaps', 'Keycaps')}</h1>
 
         <h2 className="text-sm text-muted-foreground font-medium">{t('preset', 'Preset')}</h2>
         <Item variant="muted">
@@ -378,7 +378,7 @@ export const KeycapSettings = () => {
                         modifier.highlight &&
                         <Item variant="muted">
                             <ItemContent>
-                                <ItemTitle>{t('modifierTextColor', 'Modifier Text Color')}</ItemTitle>
+                                <ItemTitle className="line-clamp-none">{t('modifierTextColor', 'Modifier Text Color')}</ItemTitle>
                             </ItemContent>
                             <ItemActions>
                                 <ColorInput value={modifier.textColor} onChange={(textColor) => setModifierStyle({ textColor })} />
@@ -394,48 +394,47 @@ export const KeycapSettings = () => {
                 <h2 className="text-sm text-muted-foreground font-medium">{t('layout', 'Layout')}</h2>
             </CollapsibleTrigger>
             <CollapsibleContent className="flex flex-col gap-y-4 pt-4">
-                <ItemGrid>
-                    <Item variant="muted">
-                        <ItemContent>
-                            <ItemTitle>{t('icon', 'Icon')}</ItemTitle>
-                        </ItemContent>
-                        <ItemActions>
-                            <Switch
-                                checked={layout.showIcon}
-                                onCheckedChange={(showIcon) => setLayoutStyle({ showIcon })}
-                                disabled={text.variant === "icon"}
-                            />
-                        </ItemActions>
-                    </Item>
-                    <Item variant="muted">
-                        <ItemContent>
-                            <ItemTitle>{t('alignment', 'Alignment')}</ItemTitle>
-                        </ItemContent>
-                        <ItemActions>
-                            <ToggleGroup
-                                type="single"
-                                value={layout.iconAlignment}
-                                onValueChange={(value) => setLayoutStyle({ iconAlignment: value as KeyStyleState["layout"]["iconAlignment"] })}
-                                variant="outline"
-                                className="w-28"
-                                disabled={!layout.showIcon}
-                            >
-                                <ToggleGroupItem className="w-1/3" value="flex-start">
-                                    <HugeiconsIcon icon={AlignLeftIcon} />
-                                </ToggleGroupItem>
-                                <ToggleGroupItem className="w-1/3" value="center">
-                                    <HugeiconsIcon icon={AlignHorizontalCenterIcon} />
-                                </ToggleGroupItem>
-                                <ToggleGroupItem className="w-1/3" value="flex-end">
-                                    <HugeiconsIcon icon={AlignRightIcon} />
-                                </ToggleGroupItem>
-                            </ToggleGroup>
-                        </ItemActions>
-                    </Item>
-                </ItemGrid>
                 <Item variant="muted">
                     <ItemContent>
-                        <ItemTitle>{t('symbol', 'Symbol')}</ItemTitle>
+                        <ItemTitle className="line-clamp-none">{t('modifierAlignment', 'Modifier Key Text Alignment')}</ItemTitle>
+                    </ItemContent>
+                    <ItemActions>
+                        <ToggleGroup
+                            type="single"
+                            value={layout.iconAlignment}
+                            onValueChange={(value) => setLayoutStyle({ iconAlignment: value as KeyStyleState["layout"]["iconAlignment"] })}
+                            variant="outline"
+                            className="w-28"
+                            disabled={!layout.showIcon}
+                        >
+                            <ToggleGroupItem className="w-1/3" value="flex-start">
+                                <HugeiconsIcon icon={AlignLeftIcon} />
+                            </ToggleGroupItem>
+                            <ToggleGroupItem className="w-1/3" value="center">
+                                <HugeiconsIcon icon={AlignHorizontalCenterIcon} />
+                            </ToggleGroupItem>
+                            <ToggleGroupItem className="w-1/3" value="flex-end">
+                                <HugeiconsIcon icon={AlignRightIcon} />
+                            </ToggleGroupItem>
+                        </ToggleGroup>
+                    </ItemActions>
+                </Item>
+                <Item variant="muted">
+                    <ItemContent>
+                        <ItemTitle>{t('icons', 'Icons')}</ItemTitle>
+                        <ItemDescription>{t('iconsDescription', 'Show key icons above the text.')}</ItemDescription>
+                    </ItemContent>
+                    <ItemActions>
+                        <Switch
+                            checked={layout.showIcon}
+                            onCheckedChange={(showIcon) => setLayoutStyle({ showIcon })}
+                            disabled={text.variant === "icon"}
+                        />
+                    </ItemActions>
+                </Item>
+                <Item variant="muted">
+                    <ItemContent>
+                        <ItemTitle>{t('symbols', 'Symbols')}</ItemTitle>
                         <ItemDescription>{t('displaySymbolCharactersLikeEtc', 'Display symbol characters like !, @, #, etc.')}</ItemDescription>
                     </ItemContent>
                     <ItemActions>
@@ -489,7 +488,7 @@ export const KeycapSettings = () => {
                             <ItemGrid>
                                 <Item variant="muted" className={modifier.highlight ? "" : "col-span-2"}>
                                     <ItemContent>
-                                        <ItemTitle>{t('normal', 'Normal')}</ItemTitle>
+                                        <ItemTitle className="line-clamp-none">{t('keyColorNormal', 'Key Color (Normal)')}</ItemTitle>
                                     </ItemContent>
                                     <ItemActions>
                                         <ColorInput value={color.color} onChange={(color) => setColorStyle({ color })} />
@@ -499,7 +498,7 @@ export const KeycapSettings = () => {
                                     modifier.highlight &&
                                     <Item variant="muted">
                                         <ItemContent>
-                                            <ItemTitle>{t('modifier', 'Modifier')}</ItemTitle>
+                                            <ItemTitle className="line-clamp-none">{t('keyColorModifier', 'Key Color (Modifier)')}</ItemTitle>
                                         </ItemContent>
                                         <ItemActions>
                                             <ColorInput value={modifier.color} onChange={(color) => setModifierStyle({ color })} />
@@ -508,11 +507,11 @@ export const KeycapSettings = () => {
                                 }
                             </ItemGrid> :
                             <>
-                                {modifier.highlight && <h1>{t('normalColor', 'Normal Color')}</h1>}
+                                {modifier.highlight && <h1>{t('normalKeyColors', 'Normal Key Colors')}</h1>}
                                 <ItemGrid>
                                     <Item variant="muted">
                                         <ItemContent>
-                                            <ItemTitle>{t('primary', 'Primary')}</ItemTitle>
+                                            <ItemTitle className="line-clamp-none">{t('primaryColorTop', 'Primary Color (Top)')}</ItemTitle>
                                         </ItemContent>
                                         <ItemActions>
                                             <ColorInput
@@ -523,7 +522,7 @@ export const KeycapSettings = () => {
                                     </Item>
                                     <Item variant="muted">
                                         <ItemContent>
-                                            <ItemTitle>{t('secondary', 'Secondary')}</ItemTitle>
+                                            <ItemTitle className="line-clamp-none">{t('secondaryColorBottom', 'Secondary Color (Bottom)')}</ItemTitle>
                                         </ItemContent>
                                         <ItemActions>
                                             <ColorInput
@@ -535,11 +534,11 @@ export const KeycapSettings = () => {
                                 </ItemGrid>
                                 {
                                     modifier.highlight && <>
-                                        <h1>{t('modifierColor', 'Modifier Color')}</h1>
+                                        <h1>{t('modifierKeyColors', 'Modifier Key Colors')}</h1>
                                         <ItemGrid>
                                             <Item variant="muted">
                                                 <ItemContent>
-                                                    <ItemTitle>{t('primary', 'Primary')}</ItemTitle>
+                                                    <ItemTitle className="line-clamp-none">{t('primaryColorTop', 'Primary Color (Top)')}</ItemTitle>
                                                 </ItemContent>
                                                 <ItemActions>
                                                     <ColorInput
@@ -550,7 +549,7 @@ export const KeycapSettings = () => {
                                             </Item>
                                             <Item variant="muted">
                                                 <ItemContent>
-                                                    <ItemTitle>{t('secondary', 'Secondary')}</ItemTitle>
+                                                    <ItemTitle className="line-clamp-none">{t('secondaryColorBottom', 'Secondary Color (Bottom)')}</ItemTitle>
                                                 </ItemContent>
                                                 <ItemActions>
                                                     <ColorInput
@@ -573,10 +572,28 @@ export const KeycapSettings = () => {
                 <h2 className="text-sm text-muted-foreground font-medium">{t('border', 'Border')}</h2>
             </CollapsibleTrigger>
             <CollapsibleContent className="flex flex-col gap-y-4 pt-4">
+                <Item variant="muted">
+                    <ItemContent>
+                        <ItemTitle>{t('radius', 'Corner Radius')}</ItemTitle>
+                        <ItemDescription className="whitespace-pre-line">{t('radiusDescription', '0 = square, 100 = round\nSlide to adjust.')}</ItemDescription>
+                    </ItemContent>
+                    <ItemActions>
+                        <div className="w-4 h-4 border-l-2 border-t-2 border-primary/50" style={{ borderTopLeftRadius: `${border.radius * 100}%` }} />
+                        <Slider
+                            min={0}
+                            max={1}
+                            step={0.01}
+                            value={[border.radius]}
+                            onValueChange={(value) => setBorderStyle({ radius: value[0] })}
+                            className="w-40 h-8 mx-2"
+                        />
+                        <Label htmlFor="borderRadius" className="w-[4ch] font-mono text-right">{(border.radius * 100).toFixed(0)}%</Label>
+                    </ItemActions>
+                </Item>
                 <ItemGrid>
                     <Item variant="muted">
                         <ItemContent className="min-h-6 h-full justify-center">
-                            <ItemTitle>{t('enable', 'Enable')}</ItemTitle>
+                            <ItemTitle className="line-clamp-none">{t('borderVisibility', 'Show Border')}</ItemTitle>
                         </ItemContent>
                         <ItemActions>
                             <Switch id="borderEnabled" checked={border.enabled} onCheckedChange={(enabled) => setBorderStyle({ enabled })} />
@@ -599,7 +616,7 @@ export const KeycapSettings = () => {
                     </Item>
                     <Item variant="muted" className={modifier.highlight ? "" : "col-span-2"}>
                         <ItemContent>
-                            <ItemTitle>{t('color', 'Color')}</ItemTitle>
+                            <ItemTitle className="line-clamp-none">{t('borderColor', 'Border Color')}</ItemTitle>
                         </ItemContent>
                         <ItemActions>
                             <ColorInput
@@ -612,7 +629,7 @@ export const KeycapSettings = () => {
                     {
                         modifier.highlight && <Item variant="muted">
                             <ItemContent>
-                                <ItemTitle>{t('modifierColor', 'Modifier Color')}</ItemTitle>
+                                <ItemTitle className="line-clamp-none">{t('modifierBorderColor', 'Modifier Border Color')}</ItemTitle>
                             </ItemContent>
                             <ItemActions>
                                 <ColorInput
@@ -624,23 +641,6 @@ export const KeycapSettings = () => {
                         </Item>
                     }
                 </ItemGrid>
-                <Item variant="muted">
-                    <ItemContent>
-                        <ItemTitle>{t('radius', 'Radius')}</ItemTitle>
-                    </ItemContent>
-                    <ItemActions>
-                        <div className="w-4 h-4 border-l-2 border-t-2 border-primary/50" style={{ borderTopLeftRadius: `${border.radius * 100}%` }} />
-                        <Slider
-                            min={0}
-                            max={1}
-                            step={0.01}
-                            value={[border.radius]}
-                            onValueChange={(value) => setBorderStyle({ radius: value[0] })}
-                            className="w-40 h-8 mx-2"
-                        />
-                        <Label htmlFor="borderRadius" className="w-[4ch] font-mono text-right">{(border.radius * 100).toFixed(0)}%</Label>
-                    </ItemActions>
-                </Item>
             </CollapsibleContent>
         </Collapsible>
 
@@ -652,7 +652,7 @@ export const KeycapSettings = () => {
                 <ItemGrid>
                     <Item variant="muted">
                         <ItemContent className="min-h-6 h-full justify-center">
-                            <ItemTitle>{t('enable', 'Enable')}</ItemTitle>
+                            <ItemTitle className="line-clamp-none">{t('backgroundVisibility', 'Show Background')}</ItemTitle>
                         </ItemContent>
                         <ItemActions>
                             <Switch checked={background.enabled} onCheckedChange={(enabled) => setBackgroundStyle({ enabled })} />
@@ -660,7 +660,7 @@ export const KeycapSettings = () => {
                     </Item>
                     <Item variant="muted">
                         <ItemContent>
-                            <ItemTitle>{t('color', 'Color')}</ItemTitle>
+                            <ItemTitle className="line-clamp-none">{t('backgroundColor', 'Background Color')}</ItemTitle>
                         </ItemContent>
                         <ItemActions>
                             <ColorInput value={background.color} onChange={(color) => setBackgroundStyle({ color })} disabled={!background.enabled} />
