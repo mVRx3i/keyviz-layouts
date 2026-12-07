@@ -599,6 +599,25 @@ export const KeycapSettings = () => {
                                 </ItemActions>
                             </Item>
                         }
+                        {
+                            appearance.style !== "minimal" && layout.showSymbol &&
+                            <Item variant="muted">
+                                <ItemContent>
+                                    <ItemTitle>{t('symbolGap', 'Space Between Symbols')}</ItemTitle>
+                                </ItemContent>
+                                <ItemActions>
+                                    <Slider
+                                        min={0}
+                                        max={32}
+                                        step={1}
+                                        value={[layout.symbolGap]}
+                                        onValueChange={(value) => setLayoutStyle({ symbolGap: value[0] })}
+                                        className="w-40 h-8 mx-2"
+                                    />
+                                    <Label className="w-[5ch] font-mono text-right">{layout.symbolGap}px</Label>
+                                </ItemActions>
+                            </Item>
+                        }
                     </>
                 }
             </CollapsibleContent>

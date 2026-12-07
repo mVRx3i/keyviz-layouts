@@ -32,6 +32,7 @@ export interface LayoutSettings {
     paddingX: number;
     paddingY: number;
     iconGap: number;
+    symbolGap: number;
 }
 
 export interface ColorSettings {
@@ -137,6 +138,7 @@ const defaultKeyStyleState: KeyStyleState = {
         paddingX: 16,
         paddingY: 13,
         iconGap: 12,
+        symbolGap: 4,
     },
     color: {
         color: "#ffffff",
