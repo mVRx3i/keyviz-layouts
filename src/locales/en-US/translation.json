@@ -85,6 +85,8 @@
   "languageChangeFailed": "Failed to change language.",
   "laptop": "Laptop",
   "layout": "Layout",
+  "letterSpacing": "Letter Spacing",
+  "letterSpacingDescription": "Adds space between the letters of multi-character labels. Single characters and icons are unaffected.",
   "light": "Light",
   "license": "License",
   "licenseDescription": "GNU General Public License v3.0",

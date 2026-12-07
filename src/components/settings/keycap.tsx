@@ -311,6 +311,23 @@ export const KeycapSettings = () => {
                         />
                     </ItemActions>
                 </Item>
+                <Item variant="muted">
+                    <ItemContent>
+                        <ItemTitle>{t('letterSpacing', 'Letter Spacing')}</ItemTitle>
+                        <ItemDescription>{t('letterSpacingDescription', 'Adds space between the letters of multi-character labels. Single characters and icons are unaffected.')}</ItemDescription>
+                    </ItemContent>
+                    <ItemActions>
+                        <Slider
+                            min={0}
+                            max={0.3}
+                            step={0.01}
+                            value={[text.letterSpacing]}
+                            onValueChange={(value) => setTextStyle({ letterSpacing: value[0] })}
+                            className="w-40 h-8 mx-2"
+                        />
+                        <Label className="w-[4ch] font-mono text-right">{text.letterSpacing.toFixed(2)}</Label>
+                    </ItemActions>
+                </Item>
                 <ItemGrid>
                     <Item variant="muted">
                         <ItemContent>

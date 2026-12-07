@@ -4,6 +4,7 @@ import { easeInOutExpo } from "@/lib/utils";
 import { useKeyStyle } from "@/stores/key_style";
 import { motion } from "motion/react";
 import type { KeycapProps } from ".";
+import { labelStyle } from "./base";
 
 export const MinimalKeycap = ({ event, isPressed }: KeycapProps) => {
     const text = useKeyStyle((state) => state.text);
@@ -26,17 +27,18 @@ export const MinimalKeycap = ({ event, isPressed }: KeycapProps) => {
     const iconStrokeWidth = text.boldIcons ? text.iconStrokeWidth : undefined;
 
     const label = display.shortLabel ?? display.label;
-    let child = <>{label}</>;
+    let child = <span style={labelStyle(label, text.letterSpacing)}>{label}</span>;
 
     if (event.isModifier() && layout.showIcon && display.icon) {
         const Icon = display.icon;
         if (text.variant === "icon" || event.isArrow()) {
             child = <Icon color={color} size={text.size} strokeWidth={iconStrokeWidth} />;
         } else {
+            const labelText = text.variant === "text" ? display.label : label;
             child = <>
                 <Icon color={color} size={text.size} strokeWidth={iconStrokeWidth} />
-                <div style={{ ...textStyle }}>
-                    {text.variant === "text" ? display.label : label}
+                <div style={{ ...textStyle, ...labelStyle(labelText, text.letterSpacing) }}>
+                    {labelText}
                 </div>
             </>;
         }

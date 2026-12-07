@@ -4,6 +4,20 @@ import { useKeyStyle } from "@/stores/key_style";
 import { KeyEvent } from "@/types/event";
 import { alignmentForRow } from "@/types/style";
 
+// Letter spacing only applies to multi-character labels (words like "esc" or
+// "page down"). Single characters and icons are left untouched, and labels never
+// wrap: the keycap grows horizontally instead.
+export const labelStyle = (label: string, spacing: number): React.CSSProperties => {
+  if (label.length <= 1 || spacing <= 0) return { whiteSpace: "nowrap" };
+  return {
+    whiteSpace: "nowrap",
+    letterSpacing: `${spacing}em`,
+    // CSS adds letter-spacing after the last character as well; cancel it so
+    // the label stays optically centered inside the keycap.
+    marginRight: `-${spacing}em`,
+  };
+};
+
 export const KeycapBase = ({ event }: { event: KeyEvent }) => {
   const text = useKeyStyle((state) => state.text);
   const layout = useKeyStyle((state) => state.layout);
@@ -49,7 +63,7 @@ export const KeycapBase = ({ event }: { event: KeyEvent }) => {
         style={{ alignItems }}
       >
         <Icon color={textColor} size={text.size * 0.5} strokeWidth={iconStrokeWidth} />
-        <div style={{ ...textStyle, fontSize: text.size * 0.5 }}>
+        <div style={{ ...textStyle, fontSize: text.size * 0.5, ...labelStyle(label, text.letterSpacing) }}>
           {label}
         </div>
       </div>;
@@ -68,7 +82,9 @@ export const KeycapBase = ({ event }: { event: KeyEvent }) => {
       }}
     >
       <span>{display.symbol}</span>
-      <span style={{ fontWeight: text.boldText ? 700 : 600 }}>{display.label}</span>
+      <span style={{ fontWeight: text.boldText ? 700 : 600, ...labelStyle(display.label, text.letterSpacing) }}>
+        {display.label}
+      </span>
     </div>
   }
   // ───────────── Numpad ─────────────
@@ -82,7 +98,7 @@ export const KeycapBase = ({ event }: { event: KeyEvent }) => {
         justifyContent: flexAlignment.justifyContent
       }}
     >
-      <div>{label}</div>
+      <div style={labelStyle(label, text.letterSpacing)}>{label}</div>
       {
         display.symbol && <div>{display.symbol}</div>
       }
@@ -94,7 +110,7 @@ export const KeycapBase = ({ event }: { event: KeyEvent }) => {
       className="w-full h-full flex"
       style={{ ...textStyle, alignItems: flexAlignment.alignItems, justifyContent: flexAlignment.justifyContent }}
     >
-      {label}
+      <span style={labelStyle(label, text.letterSpacing)}>{label}</span>
     </div>
   );
 }

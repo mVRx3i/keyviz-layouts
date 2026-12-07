@@ -85,6 +85,8 @@
   "languageChangeFailed": "切換語言失敗。",
   "laptop": "筆記型電腦",
   "layout": "版面",
+  "letterSpacing": "字元間距",
+  "letterSpacingDescription": "為多字元標籤的字母之間增加間距。單一字元和圖示不受影響。",
   "license": "授權條款",
   "licenseDescription": "GNU 通用公共授權條款 v3.0",
   "light": "淺色",

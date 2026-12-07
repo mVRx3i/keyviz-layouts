@@ -50,6 +50,7 @@ export interface TextSettings {
     variant: "icon" | "text" | "text-short";
     alignment: Alignment;
     fontFamily: string;
+    letterSpacing: number;
     boldText: boolean;
     boldIcons: boolean;
     iconStrokeWidth: number;
@@ -144,6 +145,7 @@ const defaultKeyStyleState: KeyStyleState = {
         variant: "text-short",
         alignment: "center",
         fontFamily: "Inter Variable",
+        letterSpacing: 0,
         boldText: false,
         boldIcons: false,
         iconStrokeWidth: 2.25,

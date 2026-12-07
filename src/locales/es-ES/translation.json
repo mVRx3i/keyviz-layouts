@@ -85,6 +85,8 @@
   "languageChangeFailed": "No se pudo cambiar el idioma.",
   "laptop": "Portátil",
   "layout": "Distribución",
+  "letterSpacing": "Espacio entre caracteres",
+  "letterSpacingDescription": "Añade espacio entre las letras de las etiquetas de varios caracteres. Los caracteres sueltos y los iconos no se ven afectados.",
   "light": "Claro",
   "license": "Licencia",
   "licenseDescription": "Licencia Pública General de GNU v3.0",

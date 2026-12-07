@@ -85,6 +85,8 @@
   "languageChangeFailed": "切换语言失败。",
   "laptop": "笔记本",
   "layout": "布局",
+  "letterSpacing": "字符间距",
+  "letterSpacingDescription": "在多字符标签的字母之间增加间距。单个字符和图标不受影响。",
   "license": "许可证",
   "licenseDescription": "GNU 通用公共许可证 v3.0",
   "light": "浅色",
