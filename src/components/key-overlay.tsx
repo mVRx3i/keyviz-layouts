@@ -21,6 +21,7 @@ export const KeyOverlay = () => {
     const text = useKeyStyle(state => state.text);
     const border = useKeyStyle(state => state.border);
     const background = useKeyStyle(state => state.background);
+    const layout = useKeyStyle(state => state.layout);
 
     const alignment = appearance.flexDirection === "row"
         ? alignmentForRow[appearance.alignment]
@@ -37,6 +38,7 @@ export const KeyOverlay = () => {
 
     const groupStyle = {
         display: "flex",
+        alignItems: layout.autoSize ? "center" : undefined,
         columnGap: appearance.style === "minimal" ? text.size * 0.15 : text.size * 0.3,
         ...(background.enabled && {
             paddingInline: text.size * 0.4,

@@ -27,6 +27,11 @@ export interface LayoutSettings {
     showSymbol: boolean;
     showPressCount: boolean;
     iconAlignment: "flex-start" | "center" | "flex-end";
+    autoSize: boolean;
+    minWidth: number;
+    paddingX: number;
+    paddingY: number;
+    iconGap: number;
 }
 
 export interface ColorSettings {
@@ -127,6 +132,11 @@ const defaultKeyStyleState: KeyStyleState = {
         showSymbol: true,
         showPressCount: true,
         iconAlignment: "flex-end",
+        autoSize: false,
+        minWidth: 0,
+        paddingX: 16,
+        paddingY: 13,
+        iconGap: 12,
     },
     color: {
         color: "#ffffff",

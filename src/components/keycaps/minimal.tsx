@@ -19,7 +19,7 @@ export const MinimalKeycap = ({ event, isPressed }: KeycapProps) => {
         lineHeight: 1.2,
         fontSize: text.size * text.textScale,
         textTransform: text.caps,
-        gap: ".1em",
+        gap: layout.autoSize ? `${layout.iconGap}px` : ".1em",
         fontFamily: fontStack(text.fontFamily),
         fontWeight: text.boldText ? 700 : 400,
     };

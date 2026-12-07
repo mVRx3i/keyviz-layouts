@@ -136,6 +136,8 @@ export const KeycapSettings = () => {
     const importStyle = useKeyStyle(state => state.import);
     const exportStyle = useKeyStyle(state => state.export);
 
+    const showIconGap = layout.showIcon && text.variant !== "icon";
+
     const onStyleChange = (value: string) => {
         if (value === "minimal") {
             setTextStyle({ variant: "icon" });
@@ -509,6 +511,95 @@ export const KeycapSettings = () => {
                             />
                         </ItemActions>
                     </Item>
+                }
+                <Item variant="muted">
+                    <ItemContent>
+                        <ItemTitle>{t('fitToContent', 'Fit Keycap to Content')}</ItemTitle>
+                        <ItemDescription>{t('fitToContentDescription', 'Unlocks content-based spacing controls. When off, the overall size controls the keycap.')}</ItemDescription>
+                    </ItemContent>
+                    <ItemActions>
+                        <Switch
+                            checked={layout.autoSize}
+                            onCheckedChange={(autoSize) => setLayoutStyle({ autoSize })}
+                        />
+                    </ItemActions>
+                </Item>
+                {
+                    layout.autoSize &&
+                    <>
+                        {
+                            appearance.style !== "minimal" &&
+                            <>
+                                <Item variant="muted">
+                                    <ItemContent>
+                                        <ItemTitle>{t('minWidth', 'Minimum Width')}</ItemTitle>
+                                    </ItemContent>
+                                    <ItemActions>
+                                        <Slider
+                                            min={0}
+                                            max={160}
+                                            step={1}
+                                            value={[layout.minWidth]}
+                                            onValueChange={(value) => setLayoutStyle({ minWidth: value[0] })}
+                                            className="w-40 h-8 mx-2"
+                                        />
+                                        <Label className="w-[5ch] font-mono text-right">{layout.minWidth}px</Label>
+                                    </ItemActions>
+                                </Item>
+                                <Item variant="muted">
+                                    <ItemContent>
+                                        <ItemTitle>{t('paddingX', 'Horizontal Padding')}</ItemTitle>
+                                    </ItemContent>
+                                    <ItemActions>
+                                        <Slider
+                                            min={0}
+                                            max={48}
+                                            step={1}
+                                            value={[layout.paddingX]}
+                                            onValueChange={(value) => setLayoutStyle({ paddingX: value[0] })}
+                                            className="w-40 h-8 mx-2"
+                                        />
+                                        <Label className="w-[5ch] font-mono text-right">{layout.paddingX}px</Label>
+                                    </ItemActions>
+                                </Item>
+                                <Item variant="muted">
+                                    <ItemContent>
+                                        <ItemTitle>{t('paddingY', 'Vertical Padding')}</ItemTitle>
+                                    </ItemContent>
+                                    <ItemActions>
+                                        <Slider
+                                            min={0}
+                                            max={48}
+                                            step={1}
+                                            value={[layout.paddingY]}
+                                            onValueChange={(value) => setLayoutStyle({ paddingY: value[0] })}
+                                            className="w-40 h-8 mx-2"
+                                        />
+                                        <Label className="w-[5ch] font-mono text-right">{layout.paddingY}px</Label>
+                                    </ItemActions>
+                                </Item>
+                            </>
+                        }
+                        {
+                            showIconGap &&
+                            <Item variant="muted">
+                                <ItemContent>
+                                    <ItemTitle>{t('iconGap', 'Icon–Text Gap')}</ItemTitle>
+                                </ItemContent>
+                                <ItemActions>
+                                    <Slider
+                                        min={0}
+                                        max={48}
+                                        step={1}
+                                        value={[layout.iconGap]}
+                                        onValueChange={(value) => setLayoutStyle({ iconGap: value[0] })}
+                                        className="w-40 h-8 mx-2"
+                                    />
+                                    <Label className="w-[5ch] font-mono text-right">{layout.iconGap}px</Label>
+                                </ItemActions>
+                            </Item>
+                        }
+                    </>
                 }
             </CollapsibleContent>
         </Collapsible>

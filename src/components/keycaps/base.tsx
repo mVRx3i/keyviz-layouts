@@ -18,6 +18,42 @@ export const labelStyle = (label: string, spacing: number): React.CSSProperties 
   };
 };
 
+// Labels that only use plain ASCII can be trimmed safely; accented glyphs keep
+// the full line box so diacritics are not pushed against the keycap edge.
+const asciiOnly = /^[\x20-\x7E]+$/;
+// Only words and digits are trimmed. Standalone punctuation keeps the full
+// line box because its ink does not match a cap or x-height edge.
+const wordLike = /[\p{L}\p{N}]/u;
+// Glyphs that go below the baseline need the descent space.
+const descenders = /[gjpqy,;()[\]{}QJ@$]/;
+// Glyphs that reach above the x-height, so the cap edge is the better fit.
+const ascenders = /[A-Z0-9bdfhklt]/;
+
+const displayCase = (
+  value: string,
+  caps: "uppercase" | "capitalize" | "lowercase",
+): string => {
+  if (caps === "uppercase") return value.toUpperCase();
+  if (caps === "lowercase") return value.toLowerCase();
+  return value.replace(
+    /(^|\s)(\p{L})/gu,
+    (_match: string, space: string, char: string) => space + char.toUpperCase(),
+  );
+};
+
+// In auto-size mode the line box is trimmed to the real glyph height, which
+// removes the descent space that makes short labels look too high. Browsers
+// without `text-box-trim` ignore these properties and keep the current render.
+const trimStyle = (label: string, enabled: boolean): React.CSSProperties => {
+  if (!enabled || !asciiOnly.test(label) || !wordLike.test(label) || descenders.test(label)) {
+    return {};
+  }
+  return {
+    textBoxTrim: "trim-both",
+    textBoxEdge: ascenders.test(label) ? "cap alphabetic" : "ex alphabetic",
+  };
+};
+
 export const KeycapBase = ({ event }: { event: KeyEvent }) => {
   const text = useKeyStyle((state) => state.text);
   const layout = useKeyStyle((state) => state.layout);
@@ -41,6 +77,11 @@ export const KeycapBase = ({ event }: { event: KeyEvent }) => {
     ? display.shortLabel ?? display.label
     : display.label;
 
+  // Trim only single-line labels; the symbol and numpad layouts stack two
+  // lines and keep their internal leading.
+  const shownLabel = displayCase(label, text.caps);
+  const labelTrim = trimStyle(shownLabel, layout.autoSize);
+
   const flexAlignment = alignmentForRow[text.alignment];
 
   // ───────────── With Icon ─────────────
@@ -48,7 +89,7 @@ export const KeycapBase = ({ event }: { event: KeyEvent }) => {
     const Icon = display.icon;
     if (text.variant === "icon" || event.isArrow()) {
       return <div 
-        className="w-full h-full flex"
+        className={layout.autoSize ? "flex" : "w-full h-full flex"}
         style={{ alignItems: flexAlignment.alignItems, justifyContent: flexAlignment.justifyContent }}
       >
         <Icon color={textColor} size={text.size * 0.8 * text.iconScale} strokeWidth={iconStrokeWidth} />
@@ -59,11 +100,11 @@ export const KeycapBase = ({ event }: { event: KeyEvent }) => {
         // flip alignment for column
         : flexAlignment.justifyContent;
       return <div
-        className="w-full h-full flex flex-col justify-between"
-        style={{ alignItems }}
+        className={layout.autoSize ? "flex flex-col" : "w-full h-full flex flex-col justify-between"}
+        style={{ alignItems, ...(layout.autoSize && { gap: layout.iconGap }) }}
       >
         <Icon color={textColor} size={text.size * 0.5 * text.iconScale} strokeWidth={iconStrokeWidth} />
-        <div style={{ ...textStyle, fontSize: text.size * 0.5 * text.textScale, ...labelStyle(label, text.letterSpacing) }}>
+        <div style={{ ...textStyle, fontSize: text.size * 0.5 * text.textScale, ...labelStyle(label, text.letterSpacing), ...labelTrim }}>
           {label}
         </div>
       </div>;
@@ -72,7 +113,7 @@ export const KeycapBase = ({ event }: { event: KeyEvent }) => {
   // ───────────── With Symbol ─────────────
   else if (layout.showSymbol && display.symbol) {
     return <div
-      className="w-full h-full flex flex-col"
+      className={layout.autoSize ? "flex flex-col" : "w-full h-full flex flex-col"}
       style={{
         ...textStyle,
         lineHeight: 1.4,
@@ -90,7 +131,7 @@ export const KeycapBase = ({ event }: { event: KeyEvent }) => {
   // ───────────── Numpad ─────────────
   else if (event.isNumpad()) {
     return <div
-      className="w-full h-full flex flex-col justify-between"
+      className={layout.autoSize ? "flex flex-col" : "w-full h-full flex flex-col justify-between"}
       style={{
         ...textStyle,
         fontSize: text.size * 0.5 * text.textScale,
@@ -107,10 +148,10 @@ export const KeycapBase = ({ event }: { event: KeyEvent }) => {
   // ───────────── Text Only ─────────────
   return (
     <div
-      className="w-full h-full flex"
+      className={layout.autoSize ? "flex" : "w-full h-full flex"}
       style={{ ...textStyle, alignItems: flexAlignment.alignItems, justifyContent: flexAlignment.justifyContent }}
     >
-      <span style={labelStyle(label, text.letterSpacing)}>{label}</span>
+      <span style={{ ...labelStyle(label, text.letterSpacing), ...labelTrim }}>{label}</span>
     </div>
   );
 }

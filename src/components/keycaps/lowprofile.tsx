@@ -10,7 +10,8 @@ export const LowProfileKeycap = ({ event, isPressed, lastest }: KeycapProps) => 
     const text = useKeyStyle((state) => state.text);
     const border = useKeyStyle((state) => state.border);
     const modifier = useKeyStyle((state) => state.modifier);
-    const showPressCount = useKeyStyle((state) => state.layout.showPressCount);
+    const layout = useKeyStyle((state) => state.layout);
+    const showPressCount = layout.showPressCount;
 
     const bgColor = event.isModifier() && modifier.highlight ? modifier.color : color.color;
     const secondaryColor = event.isModifier() && modifier.highlight ? modifier.secondaryColor : color.secondaryColor;
@@ -21,8 +22,9 @@ export const LowProfileKeycap = ({ event, isPressed, lastest }: KeycapProps) => 
         <div
             style={{
                 position: "relative",
-                height: text.size * 2.5,
-                minWidth: text.size * (event.isModifier() ? 2.5 : 2.25),
+                height: layout.autoSize ? "auto" : text.size * 2.5,
+                minWidth: layout.autoSize ? undefined : text.size * (event.isModifier() ? 2.5 : 2.25),
+                ...(layout.autoSize && { paddingBottom: text.size * 0.25 }),
             }}
         >
             {(lastest && showPressCount && event.pressedCount > 1) && <PressCount count={event.pressedCount} />}
@@ -32,10 +34,13 @@ export const LowProfileKeycap = ({ event, isPressed, lastest }: KeycapProps) => 
                 style={{
                     zIndex: 2,
                     position: "relative",
-                    height: text.size * 2.25,
+                    height: layout.autoSize ? "auto" : text.size * 2.25,
+                    minWidth: layout.autoSize && layout.minWidth > 0 ? layout.minWidth : undefined,
 
-                    paddingInline: text.size * (border.radius < 0.75 ? 0.5 : (0.5 + border.radius - 0.75)),
-                    paddingBlock: text.size * 0.4,
+                    paddingInline: layout.autoSize
+                        ? layout.paddingX
+                        : text.size * (border.radius < 0.75 ? 0.5 : (0.5 + border.radius - 0.75)),
+                    paddingBlock: layout.autoSize ? layout.paddingY : text.size * 0.4,
 
                     fontSize: text.size,
                     color: textColor,
@@ -53,9 +58,10 @@ export const LowProfileKeycap = ({ event, isPressed, lastest }: KeycapProps) => 
             <div
                 style={{
                     position: "absolute",
-                    height: text.size * 2.25,
+                    ...(layout.autoSize
+                        ? { top: text.size * 0.25, bottom: 0 }
+                        : { height: text.size * 2.25, bottom: 0 }),
                     width: "100%",
-                    bottom: 0,
                     zIndex: 1,
                     borderStyle: "solid",
                     borderWidth: border.enabled ? border.width : 0,

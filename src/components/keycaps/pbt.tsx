@@ -10,7 +10,8 @@ export const PBTKeycap = ({ event, isPressed, lastest }: KeycapProps) => {
     const text = useKeyStyle((state) => state.text);
     const border = useKeyStyle((state) => state.border);
     const modifier = useKeyStyle((state) => state.modifier);
-    const showPressCount = useKeyStyle((state) => state.layout.showPressCount);
+    const layout = useKeyStyle((state) => state.layout);
+    const showPressCount = layout.showPressCount;
 
     const bgColor = event.isModifier() && modifier.highlight ? modifier.color : color.color;
     const secondaryBgColor = event.isModifier() && modifier.highlight ? modifier.secondaryColor : color.secondaryColor;
@@ -21,8 +22,12 @@ export const PBTKeycap = ({ event, isPressed, lastest }: KeycapProps) => {
         <div
             style={{
                 position: "relative",
-                height: text.size * 2.75,
-                minWidth: text.size * (event.isModifier() ? 3 : 2.75),
+                height: layout.autoSize ? "auto" : text.size * 2.75,
+                minWidth: layout.autoSize ? undefined : text.size * (event.isModifier() ? 3 : 2.75),
+                ...(layout.autoSize && {
+                    paddingInline: text.size * 0.3,
+                    paddingBottom: text.size * 0.55,
+                }),
                 borderRadius: border.radius * (text.size * 1.25),
                 background: color.useGradient
                     ? `linear-gradient(to bottom right, ${secondaryBgColor}, ${darken(secondaryBgColor, 0.2)})`
@@ -35,12 +40,16 @@ export const PBTKeycap = ({ event, isPressed, lastest }: KeycapProps) => {
                 animate={{ y: isPressed ? text.size * 0.15 : 0 }}
                 transition={{ ease: easeInOutExpo, duration: 0.1 }}
                 style={{
-                    height: text.size * 2.2,
-                    minWidth: text.size * 2,
+                    height: layout.autoSize ? "auto" : text.size * 2.2,
+                    minWidth: layout.autoSize
+                        ? (layout.minWidth > 0 ? layout.minWidth : undefined)
+                        : text.size * 2,
 
-                    marginInline: text.size * 0.3,
-                    paddingInline: text.size * (border.radius < 0.75 ? 0.5 : (0.5 + border.radius - 0.75)),
-                    paddingBlock: text.size * 0.4,
+                    marginInline: layout.autoSize ? 0 : text.size * 0.3,
+                    paddingInline: layout.autoSize
+                        ? layout.paddingX
+                        : text.size * (border.radius < 0.75 ? 0.5 : (0.5 + border.radius - 0.75)),
+                    paddingBlock: layout.autoSize ? layout.paddingY : text.size * 0.4,
 
                     fontSize: text.size,
                     color: textColor,

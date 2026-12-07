@@ -9,7 +9,8 @@ export const LaptopKeycap = ({ event, lastest, isPressed }: KeycapProps) => {
     const text = useKeyStyle((state) => state.text);
     const border = useKeyStyle((state) => state.border);
     const modifier = useKeyStyle((state) => state.modifier);
-    const showPressCount = useKeyStyle((state) => state.layout.showPressCount);
+    const layout = useKeyStyle((state) => state.layout);
+    const showPressCount = layout.showPressCount;
 
     const bgColor = event.isModifier() && modifier.highlight ? modifier.color : color.color;
     const textColor = event.isModifier() && modifier.highlight ? modifier.textColor : text.color;
@@ -19,11 +20,15 @@ export const LaptopKeycap = ({ event, lastest, isPressed }: KeycapProps) => {
         <div
             style={{
                 position: "relative",
-                height: text.size * 2.25,
-                minWidth: text.size * (event.isModifier() ? 2.5 : 2.25),
+                height: layout.autoSize ? "auto" : text.size * 2.25,
+                minWidth: layout.autoSize
+                    ? (layout.minWidth > 0 ? layout.minWidth : undefined)
+                    : text.size * (event.isModifier() ? 2.5 : 2.25),
 
-                paddingInline: text.size * (border.radius < 0.75 ? 0.5 : (0.5 + border.radius - 0.75)),
-                paddingBlock: text.size * 0.4,
+                paddingInline: layout.autoSize
+                    ? layout.paddingX
+                    : text.size * (border.radius < 0.75 ? 0.5 : (0.5 + border.radius - 0.75)),
+                paddingBlock: layout.autoSize ? layout.paddingY : text.size * 0.4,
 
                 fontSize: text.size,
                 color: textColor,
