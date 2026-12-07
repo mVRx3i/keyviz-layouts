@@ -76,7 +76,7 @@ export const AboutPage = () => {
                 src="./logo.svg"
                 alt={t('logo', 'logo')}
             />
-            <h1 className="mt-4 mb-2 text-xl font-semibold">{t('keyviz', 'Keyviz')}</h1>
+            <h1 className="mt-4 mb-2 text-xl font-semibold">{t('keyviz', 'Keyviz Layouts')}</h1>
             <p className="text-center text-sm text-muted-foreground">
                 v{version || "..."}<br />
                 © 2026 Rahul Mula

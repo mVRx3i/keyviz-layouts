@@ -3,7 +3,7 @@
         "windows": [
             {
                 "label": "main",
-                "title": "Keyviz",
+                "title": "Keyviz Layouts",
                 "alwaysOnTop": true,
                 "skipTaskbar": true,
                 "decorations": true,

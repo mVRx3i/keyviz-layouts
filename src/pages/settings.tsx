@@ -27,7 +27,7 @@ const Settings = () => {
                 <div className="flex items-center m-2 mb-2 gap-x-2">
                     <img src="./logo.svg" alt={t('logo', 'logo')} className="w-8 h-8" />
                     <div className="flex flex-col gap-y-0.5">
-                        <h1 className="text-sm font-semibold">{t('keyviz', 'Keyviz')}</h1>
+                        <h1 className="text-sm font-semibold">{t('keyviz', 'Keyviz Layouts')}</h1>
                         <p className="text-xs text-gray-400">v{version || "..."}</p>
                     </div>
                 </div>
