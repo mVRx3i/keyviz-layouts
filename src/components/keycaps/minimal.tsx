@@ -17,7 +17,7 @@ export const MinimalKeycap = ({ event, isPressed }: KeycapProps) => {
     const textStyle: React.CSSProperties = {
         color,
         lineHeight: 1.2,
-        fontSize: text.size,
+        fontSize: text.size * text.textScale,
         textTransform: text.caps,
         gap: ".1em",
         fontFamily: fontStack(text.fontFamily),
@@ -32,11 +32,11 @@ export const MinimalKeycap = ({ event, isPressed }: KeycapProps) => {
     if (event.isModifier() && layout.showIcon && display.icon) {
         const Icon = display.icon;
         if (text.variant === "icon" || event.isArrow()) {
-            child = <Icon color={color} size={text.size} strokeWidth={iconStrokeWidth} />;
+            child = <Icon color={color} size={text.size * text.iconScale} strokeWidth={iconStrokeWidth} />;
         } else {
             const labelText = text.variant === "text" ? display.label : label;
             child = <>
-                <Icon color={color} size={text.size} strokeWidth={iconStrokeWidth} />
+                <Icon color={color} size={text.size * text.iconScale} strokeWidth={iconStrokeWidth} />
                 <div style={{ ...textStyle, ...labelStyle(labelText, text.letterSpacing) }}>
                     {labelText}
                 </div>

@@ -51,6 +51,8 @@ export interface TextSettings {
     alignment: Alignment;
     fontFamily: string;
     letterSpacing: number;
+    textScale: number;
+    iconScale: number;
     boldText: boolean;
     boldIcons: boolean;
     iconStrokeWidth: number;
@@ -146,6 +148,8 @@ const defaultKeyStyleState: KeyStyleState = {
         alignment: "center",
         fontFamily: "Inter Variable",
         letterSpacing: 0,
+        textScale: 1,
+        iconScale: 1,
         boldText: false,
         boldIcons: false,
         iconStrokeWidth: 2.25,

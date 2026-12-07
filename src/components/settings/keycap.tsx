@@ -245,7 +245,7 @@ export const KeycapSettings = () => {
                     <ItemGroup>
                         <Item variant="muted" className="flex-2">
                             <ItemContent>
-                                <ItemTitle>{t('size', 'Size')}</ItemTitle>
+                                <ItemTitle>{t('totalSize', 'Overall Size')}</ItemTitle>
                             </ItemContent>
                             <ItemActions>
                                 <NumberInput
@@ -313,6 +313,23 @@ export const KeycapSettings = () => {
                 </Item>
                 <Item variant="muted">
                     <ItemContent>
+                        <ItemTitle>{t('textSize', 'Text Size')}</ItemTitle>
+                        <ItemDescription>{t('textSizeDescription', 'Scales keycap labels relative to the overall size.')}</ItemDescription>
+                    </ItemContent>
+                    <ItemActions>
+                        <Slider
+                            min={0.5}
+                            max={2}
+                            step={0.01}
+                            value={[text.textScale]}
+                            onValueChange={(value) => setTextStyle({ textScale: value[0] })}
+                            className="w-40 h-8 mx-2"
+                        />
+                        <Label className="w-[4ch] font-mono text-right">{Math.round(text.textScale * 100)}%</Label>
+                    </ItemActions>
+                </Item>
+                <Item variant="muted">
+                    <ItemContent>
                         <ItemTitle>{t('letterSpacing', 'Letter Spacing')}</ItemTitle>
                         <ItemDescription>{t('letterSpacingDescription', 'Adds space between the letters of multi-character labels. Single characters and icons are unaffected.')}</ItemDescription>
                     </ItemContent>
@@ -354,6 +371,23 @@ export const KeycapSettings = () => {
                         </ItemActions>
                     </Item>
                 </ItemGrid>
+                <Item variant="muted">
+                    <ItemContent>
+                        <ItemTitle>{t('iconSize', 'Icon Size')}</ItemTitle>
+                        <ItemDescription>{t('iconSizeDescription', 'Scales keycap icons relative to the overall size.')}</ItemDescription>
+                    </ItemContent>
+                    <ItemActions>
+                        <Slider
+                            min={0.5}
+                            max={2}
+                            step={0.01}
+                            value={[text.iconScale]}
+                            onValueChange={(value) => setTextStyle({ iconScale: value[0] })}
+                            className="w-40 h-8 mx-2"
+                        />
+                        <Label className="w-[4ch] font-mono text-right">{Math.round(text.iconScale * 100)}%</Label>
+                    </ItemActions>
+                </Item>
                 {
                     text.boldIcons &&
                     <Item variant="muted">

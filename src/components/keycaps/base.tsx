@@ -29,7 +29,7 @@ export const KeycapBase = ({ event }: { event: KeyEvent }) => {
   const textStyle: React.CSSProperties = {
     color: textColor,
     lineHeight: 1.2,
-    fontSize: text.size,
+    fontSize: text.size * text.textScale,
     textTransform: text.caps,
     fontFamily: fontStack(text.fontFamily),
     fontWeight: text.boldText ? 700 : 400,
@@ -51,7 +51,7 @@ export const KeycapBase = ({ event }: { event: KeyEvent }) => {
         className="w-full h-full flex"
         style={{ alignItems: flexAlignment.alignItems, justifyContent: flexAlignment.justifyContent }}
       >
-        <Icon color={textColor} size={text.size * 0.8} strokeWidth={iconStrokeWidth} />
+        <Icon color={textColor} size={text.size * 0.8 * text.iconScale} strokeWidth={iconStrokeWidth} />
       </div>;
     } else {
       const alignItems = event.isModifier()
@@ -62,8 +62,8 @@ export const KeycapBase = ({ event }: { event: KeyEvent }) => {
         className="w-full h-full flex flex-col justify-between"
         style={{ alignItems }}
       >
-        <Icon color={textColor} size={text.size * 0.5} strokeWidth={iconStrokeWidth} />
-        <div style={{ ...textStyle, fontSize: text.size * 0.5, ...labelStyle(label, text.letterSpacing) }}>
+        <Icon color={textColor} size={text.size * 0.5 * text.iconScale} strokeWidth={iconStrokeWidth} />
+        <div style={{ ...textStyle, fontSize: text.size * 0.5 * text.textScale, ...labelStyle(label, text.letterSpacing) }}>
           {label}
         </div>
       </div>;
@@ -76,7 +76,7 @@ export const KeycapBase = ({ event }: { event: KeyEvent }) => {
       style={{
         ...textStyle,
         lineHeight: 1.4,
-        fontSize: text.size * 0.56,
+        fontSize: text.size * 0.56 * text.textScale,
         alignItems: flexAlignment.justifyContent,
         justifyContent: flexAlignment.alignItems
       }}
@@ -93,7 +93,7 @@ export const KeycapBase = ({ event }: { event: KeyEvent }) => {
       className="w-full h-full flex flex-col justify-between"
       style={{
         ...textStyle,
-        fontSize: text.size * 0.5,
+        fontSize: text.size * 0.5 * text.textScale,
         alignItems: flexAlignment.alignItems,
         justifyContent: flexAlignment.justifyContent
       }}
