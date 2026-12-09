@@ -117,7 +117,7 @@
   "minWidth": "最小宽度",
   "minWidthDescription": "为字母或符号等非常窄的按键设置最小宽度。较宽的按键会根据内容和内边距自动适应。",
   "minimal": "极简",
-  "minimumDistanceInPixelsToShowDragEvent": "显示拖拽事件所需的最小像素距离",
+  "minimumDistanceInPixelsToShowDragEvent": "按住鼠标键时，光标需要移动多远才会变成拖动。小于该距离时仍算点击。",
   "mode": "模式",
   "modificationsCopyright": "修改 © 2026 mVRx3i",
   "modifierAlignment": "修饰键文字对齐",
@@ -198,7 +198,7 @@
   "variant": "样式",
   "vertical": "纵向",
   "view": "查看",
-  "visualizeMouseEventsLikeClickDragEtc": "将点击、拖拽等鼠标事件<br/>与按键事件一起显示",
+  "visualizeMouseEventsLikeClickDragEtc": "在可视化中将点击、拖动和滚动显示为按键。",
   "width": "宽度",
   "youAreUsingTheLatestVersion": "你正在使用最新版本。",
   "zoom": "缩放"

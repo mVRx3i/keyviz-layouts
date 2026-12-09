@@ -38,6 +38,7 @@ export const KeyOverlay = () => {
 
     const groupStyle = {
         display: "flex",
+        position: "relative" as const,
         alignItems: layout.autoSize ? "center" : undefined,
         columnGap: appearance.style === "minimal" ? text.size * 0.15 : text.size * 0.3,
         ...(background.enabled && {
@@ -47,6 +48,18 @@ export const KeyOverlay = () => {
             borderRadius: border.radius * (text.size * 1.75),
         }),
     }
+
+    // Without history a new key replaces the previous one. The old key leaves in
+    // the configured direction while the new one takes its place, so the group
+    // never grows to the side.
+    const replaceMode = !showHistory;
+    const exitTarget = replaceMode
+        ? {
+            opacity: 0,
+            zIndex: 0,
+            ...(appearance.flexDirection === "row" ? { x: -text.size } : { y: -text.size }),
+        }
+        : undefined;
 
     const variants = useMemo<Variants>(() => {
         switch (appearance.animation) {
@@ -74,6 +87,14 @@ export const KeyOverlay = () => {
                 };
         }
     }, [appearance.animation, text.size]);
+
+    const enterVariants = useMemo<Variants>(() => replaceMode
+        ? {
+            visible: { opacity: 1, scale: 1, zIndex: 1 },
+            hidden: { opacity: 0, scale: appearance.animation === "zoom" ? 0 : 1 },
+        }
+        : variants,
+        [replaceMode, appearance.animation, variants]);
 
     if (appearance.animation === "none") {
         return (
@@ -116,15 +137,15 @@ export const KeyOverlay = () => {
                             duration: showHistory ? appearance.animationDuration : 0
                         }}
                     >
-                        <AnimatePresence>
+                        <AnimatePresence mode={replaceMode ? "popLayout" : "sync"}>
                             {group.keys.map((event, keyIndex) => (
                                 <motion.div
                                     key={event.name}
                                     layout="position"
-                                    variants={variants}
+                                    variants={enterVariants}
                                     initial="hidden"
                                     animate="visible"
-                                    exit="hidden"
+                                    exit={exitTarget ?? "hidden"}
                                     transition={{
                                         ease: [easeOutQuint, easeInQuint],
                                         duration: appearance.animationDuration,

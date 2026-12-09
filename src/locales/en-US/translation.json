@@ -117,7 +117,7 @@
   "minWidth": "Minimum Width",
   "minWidthDescription": "Minimum width for very thin keys such as letters or symbols. Wider keys grow to fit their content using the paddings.",
   "minimal": "Minimal",
-  "minimumDistanceInPixelsToShowDragEvent": "Minimum distance in pixels to show Drag event",
+  "minimumDistanceInPixelsToShowDragEvent": "How far the cursor must move while a button is held before the press becomes a drag. Below this distance it stays a click.",
   "mode": "Mode",
   "modificationsCopyright": "Modifications © 2026 mVRx3i",
   "modifierAlignment": "Modifier Key Text Alignment",
@@ -198,7 +198,7 @@
   "variant": "Variant",
   "vertical": "Vertical",
   "view": "View",
-  "visualizeMouseEventsLikeClickDragEtc": "Visualize mouse events like click, drag, etc. <br/> along with key events",
+  "visualizeMouseEventsLikeClickDragEtc": "Show clicks, drags and scrolls as keys in the visualization.",
   "width": "Width",
   "youAreUsingTheLatestVersion": "You are using the latest version.",
   "zoom": "Zoom"

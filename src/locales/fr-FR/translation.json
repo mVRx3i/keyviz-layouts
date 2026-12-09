@@ -117,7 +117,7 @@
   "minWidth": "Largeur minimale",
   "minWidthDescription": "Largeur minimale pour les touches très fines comme les lettres ou les symboles. Les touches plus larges s'adaptent à leur contenu grâce aux marges internes.",
   "minimal": "Minimal",
-  "minimumDistanceInPixelsToShowDragEvent": "Distance minimale en pixels pour afficher un glissement",
+  "minimumDistanceInPixelsToShowDragEvent": "Distance que le curseur doit parcourir avec un bouton enfoncé pour que l'appui devienne un glissement. En dessous, cela reste un clic.",
   "mode": "Mode",
   "modificationsCopyright": "Modifications © 2026 mVRx3i",
   "modifierAlignment": "Alignement du texte des touches de modification",
@@ -198,7 +198,7 @@
   "variant": "Style",
   "vertical": "Vertical",
   "view": "Voir",
-  "visualizeMouseEventsLikeClickDragEtc": "Afficher les événements de la souris (clic, glissement, etc.)<br/>avec les frappes au clavier",
+  "visualizeMouseEventsLikeClickDragEtc": "Affiche les clics, les glissements et le défilement comme des touches dans la visualisation.",
   "width": "Largeur",
   "youAreUsingTheLatestVersion": "Vous utilisez la dernière version.",
   "zoom": "Zoom"

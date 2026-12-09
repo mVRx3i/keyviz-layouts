@@ -117,7 +117,7 @@
   "minWidth": "最小寬度",
   "minWidthDescription": "為字母或符號等非常窄的按鍵設定最小寬度。較寬的按鍵會依內容與內距自動調整。",
   "minimal": "精簡",
-  "minimumDistanceInPixelsToShowDragEvent": "顯示拖曳事件所需的最小像素距離",
+  "minimumDistanceInPixelsToShowDragEvent": "按住滑鼠鍵時，游標需要移動多遠才會變成拖曳。小於該距離時仍算點擊。",
   "mode": "模式",
   "modificationsCopyright": "修改 © 2026 mVRx3i",
   "modifierAlignment": "輔助鍵文字對齊",
@@ -198,7 +198,7 @@
   "variant": "樣式",
   "vertical": "直向",
   "view": "檢視",
-  "visualizeMouseEventsLikeClickDragEtc": "將點選拖曳等滑鼠事件<br/>與按鍵事件一起顯示",
+  "visualizeMouseEventsLikeClickDragEtc": "在視覺化中將點擊、拖曳和捲動顯示為按鍵。",
   "width": "寬度",
   "youAreUsingTheLatestVersion": "您正在使用最新版本。",
   "zoom": "縮放"

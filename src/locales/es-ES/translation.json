@@ -117,7 +117,7 @@
   "minWidth": "Ancho mínimo",
   "minWidthDescription": "Ancho mínimo para teclas muy finas, como letras o símbolos. Las teclas más anchas se adaptan a su contenido con los márgenes internos.",
   "minimal": "Minimalista",
-  "minimumDistanceInPixelsToShowDragEvent": "Distancia mínima en píxeles para mostrar el evento de arrastre",
+  "minimumDistanceInPixelsToShowDragEvent": "Distancia que debe mover el cursor con un botón pulsado para que la pulsación pase a ser un arrastre. Por debajo de esa distancia sigue contando como clic.",
   "mode": "Modo",
   "modificationsCopyright": "Modificaciones © 2026 mVRx3i",
   "modifierAlignment": "Alineación del texto de teclas modificadoras",
@@ -198,7 +198,7 @@
   "variant": "Variante",
   "vertical": "Vertical",
   "view": "Vista",
-  "visualizeMouseEventsLikeClickDragEtc": "Visualiza los eventos del ratón, como clics y arrastres, etc. <br/> junto con los eventos del teclado",
+  "visualizeMouseEventsLikeClickDragEtc": "Muestra los clics, los arrastres y el desplazamiento como teclas en la visualización.",
   "width": "Ancho",
   "youAreUsingTheLatestVersion": "Estás usando la última versión.",
   "zoom": "Zoom"

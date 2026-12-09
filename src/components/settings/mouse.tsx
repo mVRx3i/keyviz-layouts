@@ -11,7 +11,7 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { NumberScrubber } from "../ui/number-input-scrub";
 import { useState } from "react";
 import { Toggle } from "../ui/toggle";
-import { useTranslation, Trans } from 'react-i18next'
+import { useTranslation } from 'react-i18next'
 
 
 export const MouseSettings = () => {
@@ -36,7 +36,7 @@ export const MouseSettings = () => {
                     <HugeiconsIcon icon={KeyboardIcon} size="1em" /> {t('mouseEvents', 'Mouse Events')}
                 </ItemTitle>
                 <ItemDescription>
-                    <Trans i18nKey="visualizeMouseEventsLikeClickDragEtc">Visualize mouse events like click, drag, etc. <br /> along with key events</Trans>
+                    {t('visualizeMouseEventsLikeClickDragEtc', 'Show clicks, drags and scrolls as keys in the visualization.')}
                 </ItemDescription>
             </ItemContent>
             <ItemActions>
@@ -47,8 +47,7 @@ export const MouseSettings = () => {
             </ItemActions>
         </Item>
 
-        <div inert={!showMouseEvents} className={cn("flex flex-col gap-y-4", !showMouseEvents && "pointer-events-none opacity-50")}>
-            <SettingsSection id="mouse-cursor-highlight" title={t('cursorHighlight', 'Cursor Highlight')}>
+        <SettingsSection id="mouse-cursor-highlight" title={t('cursorHighlight', 'Cursor Highlight')}>
             <Item variant="muted">
                 <ItemContent>
                     <ItemTitle>
@@ -222,7 +221,7 @@ export const MouseSettings = () => {
                         <HugeiconsIcon icon={Drag03Icon} size="1em" /> {t('dragThreshold', 'Drag Threshold')}
                     </ItemTitle>
                     <ItemDescription>
-                        {t('minimumDistanceInPixelsToShowDragEvent', 'Minimum distance in pixels to show Drag event')}
+                        {t('minimumDistanceInPixelsToShowDragEvent', 'How far the cursor must move while a button is held before the press becomes a drag. Below this distance it stays a click.')}
                     </ItemDescription>
                 </ItemContent>
                 <ItemActions>
@@ -234,6 +233,5 @@ export const MouseSettings = () => {
                 </ItemActions>
             </Item>
             </SettingsSection>
-        </div>
     </div>;
 }
