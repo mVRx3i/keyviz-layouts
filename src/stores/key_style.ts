@@ -110,6 +110,7 @@ interface KeyStyleActions {
     setBorder: (border: Partial<BorderSettings>) => void;
     setBackground: (background: Partial<BackgroundSettings>) => void;
     setMouse: (mouse: Partial<MouseSettings>) => void;
+    resetStyle: () => void;
     import: () => Promise<void>;
     export: () => Promise<void>;
 }
@@ -209,6 +210,16 @@ const createKeyStyleStore = createSyncedStore<KeyStyleStore>(
         setBackground: (background) => set((state) => ({ background: { ...state.background, ...background } })),
         setMouse: (mouse) => set((state) => ({ mouse: { ...state.mouse, ...mouse } })),
 
+        resetStyle: () => set((state) => ({
+            appearance: { ...state.appearance, style: defaultKeyStyleState.appearance.style },
+            layout: { ...defaultKeyStyleState.layout },
+            color: { ...defaultKeyStyleState.color },
+            modifier: { ...defaultKeyStyleState.modifier },
+            text: { ...defaultKeyStyleState.text },
+            border: { ...defaultKeyStyleState.border },
+            background: { ...defaultKeyStyleState.background },
+        })),
+
         import: async () => {
             try {
                 const filePath = await open({
@@ -231,8 +242,14 @@ const createKeyStyleStore = createSyncedStore<KeyStyleStore>(
                     toast.warning(i18next.t('invalidFileFormat', 'Invalid file format'), { description: filePath });
                     return;
                 }
-                set(() => ({
-                    appearance: mergeSection(defaultKeyStyleState.appearance, parsedData.appearance),
+                // The monitor is machine-specific: ignore any value from the file
+                // and keep the one configured on this computer.
+                const { monitor: _ignoredImportedMonitor, ...importedAppearance } = parsedData.appearance;
+                set((state) => ({
+                    appearance: mergeSection(defaultKeyStyleState.appearance, {
+                        ...importedAppearance,
+                        monitor: state.appearance.monitor,
+                    }),
                     layout: mergeSection(defaultKeyStyleState.layout, parsedData.layout),
                     color: mergeSection(defaultKeyStyleState.color, parsedData.color),
                     modifier: mergeSection(defaultKeyStyleState.modifier, parsedData.modifier),
@@ -250,8 +267,13 @@ const createKeyStyleStore = createSyncedStore<KeyStyleStore>(
         },
         export: async () => {
             const state = get();
-            const exportData: Omit<KeyStyleState, "keyboardLayout"> = {
-                appearance: state.appearance,
+            // The monitor is machine-specific, so it stays out of the exported
+            // style just like the keyboard layout.
+            const { monitor: _ignoredMonitor, ...exportedAppearance } = state.appearance;
+            const exportData: Omit<KeyStyleState, "keyboardLayout" | "appearance"> & {
+                appearance: Omit<AppearanceSettings, "monitor">;
+            } = {
+                appearance: exportedAppearance,
                 layout: state.layout,
                 color: state.color,
                 modifier: state.modifier,

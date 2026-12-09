@@ -1,19 +1,31 @@
 import * as React from "react"
 import { mergeProps } from "@base-ui/react/merge-props"
 import { useRender } from "@base-ui/react/use-render"
+import { InformationSquareIcon } from "@hugeicons/core-free-icons"
+import { HugeiconsIcon } from "@hugeicons/react"
 import { cva, type VariantProps } from "class-variance-authority"
+import { useTranslation } from "react-i18next"
 
 import { cn } from "@/lib/utils"
+import { useUiStore } from "@/stores/ui"
 import { Separator } from "@/components/ui/separator"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 
 
-function ItemGrid({ className, ...props }: React.ComponentProps<"div">) {
+function ItemGrid({
+  className,
+  columns = "breakpoint",
+  ...props
+}: React.ComponentProps<"div"> & {
+  columns?: "breakpoint" | "container"
+}) {
   return (
     <div
       role="list"
       data-slot="item-group"
       className={cn(
-        "gap-4 has-[[data-size=sm]]:gap-2.5 has-[[data-size=xs]]:gap-2 group/item-group grid grid-cols-1 w-full md:grid-cols-2",
+        "gap-4 has-[[data-size=sm]]:gap-2.5 has-[[data-size=xs]]:gap-2 group/item-group grid grid-cols-1 w-full",
+        columns === "container" ? "@min-[552px]:grid-cols-2" : "md:grid-cols-2",
         className
       )}
       {...props}
@@ -62,7 +74,7 @@ const itemVariants = cva(
       size: {
         default: "gap-2.5 px-3 py-2.5",
         sm: "gap-2.5 px-3 py-2.5",
-        xs: "gap-2 px-2.5 py-2 [[data-slot=dropdown-menu-content]_&]:p-0",
+        xs: "gap-2 px-2.5 py-2",
       },
     },
     defaultVariants: {
@@ -145,7 +157,7 @@ function ItemTitle({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="item-title"
       className={cn(
-        "gap-2 text-sm leading-snug font-medium underline-offset-4 line-clamp-1 flex w-fit items-center",
+        "gap-2 text-sm leading-snug font-medium underline-offset-4 line-clamp-1 flex w-fit items-center [&_svg]:shrink-0",
         className
       )}
       {...props}
@@ -153,16 +165,34 @@ function ItemTitle({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
-function ItemDescription({ className, ...props }: React.ComponentProps<"p">) {
+function ItemDescription({ className, children, ...props }: React.ComponentProps<"div">) {
+  const { t } = useTranslation()
+  const compactDescriptions = useUiStore((state) => state.compactDescriptions)
+
   return (
-    <p
+    <div
       data-slot="item-description"
       className={cn(
-        "text-muted-foreground text-left text-sm leading-normal group-data-[size=xs]/item:text-xs [&>a:hover]:text-primary line-clamp-2 font-normal [&>a]:underline [&>a]:underline-offset-4",
+        "text-muted-foreground text-left text-sm leading-normal group-data-[size=xs]/item:text-xs [&_a:hover]:text-primary font-normal [&_a]:underline [&_a]:underline-offset-4",
         className
       )}
       {...props}
-    />
+    >
+      <p className={cn("hidden", !compactDescriptions && "@min-[552px]:block")}>{children}</p>
+      <Tooltip>
+        <TooltipTrigger
+          type="button"
+          aria-label={t('moreInformation', 'More information')}
+          className={cn(
+            "inline-flex h-6 w-6 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
+            !compactDescriptions && "@min-[552px]:hidden"
+          )}
+        >
+          <HugeiconsIcon icon={InformationSquareIcon} size="0.95em" />
+        </TooltipTrigger>
+        <TooltipContent className="max-w-sm text-sm leading-normal whitespace-pre-line">{children}</TooltipContent>
+      </Tooltip>
+    </div>
   )
 }
 

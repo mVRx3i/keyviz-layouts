@@ -1,16 +1,19 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import { AlignmentSelector } from "@/components/ui/alignment-selector";
+import { Button } from "@/components/ui/button";
 import { Item, ItemActions, ItemContent, ItemDescription, ItemTitle } from "@/components/ui/item";
 import { NumberInput } from "@/components/ui/number-input";
 import { NumberScrubber } from "@/components/ui/number-input-scrub";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
 import { Toggle } from "@/components/ui/toggle";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { useKeyEvent } from "@/stores/key_event";
-import { useKeyStyle } from "@/stores/key_style";
-import { ComputerIcon, KeyframesDoubleIcon, KeyframesDoubleRemoveIcon, Link02Icon, ParagraphSpacingIcon, TextAlignLeftIcon, Time03Icon, Unlink02Icon } from "@hugeicons/core-free-icons";
+import { KeyStyleState, useKeyStyle } from "@/stores/key_style";
+import { ArrowHorizontalIcon, ArrowVerticalIcon, ComputerIcon, KeyframesDoubleIcon, KeyframesDoubleRemoveIcon, LayerIcon, Link02Icon, ParagraphSpacingIcon, Refresh01Icon, TextAlignLeftIcon, Time03Icon, Unlink02Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { availableMonitors, Monitor } from "@tauri-apps/api/window";
+import { availableMonitors, Monitor, primaryMonitor } from "@tauri-apps/api/window";
 import { useTranslation } from 'react-i18next'
 
 
@@ -21,65 +24,111 @@ export const AppearanceSettings = () => {
 
     const lingerDurationMs = useKeyEvent(state => state.lingerDurationMs);
     const setLingerDurationMs = useKeyEvent(state => state.setLingerDurationMs);
+    const showEventHistory = useKeyEvent(state => state.showEventHistory);
+    const setShowEventHistory = useKeyEvent(state => state.setShowEventHistory);
+    const maxHistory = useKeyEvent(state => state.maxHistory);
+    const setMaxHistory = useKeyEvent(state => state.setMaxHistory);
 
     const [marginLinked, setMarginLinked] = useState(appearance.marginX === appearance.marginY);
     const [monitors, setMonitors] = useState<Monitor[]>([]);
+    const [primaryMonitorName, setPrimaryMonitorName] = useState<string | null>(null);
+    const [monitorsLoaded, setMonitorsLoaded] = useState(false);
+
+    const refreshMonitors = useCallback(async () => {
+        try {
+            const [available, primary] = await Promise.all([availableMonitors(), primaryMonitor()]);
+            const fallback = primary?.name ?? available[0]?.name ?? null;
+            const current = useKeyStyle.getState().appearance.monitor;
+            const currentExists = !!current && available.some((monitor) => monitor.name === current);
+
+            setMonitors(available);
+            setPrimaryMonitorName(primary?.name ?? null);
+
+            // Keep a valid selection, fall back to the primary display when the
+            // stored one is gone, and pick the primary on multi-monitor setups.
+            if ((current ? !currentExists : available.length > 1) && fallback) {
+                setAppearance({ monitor: fallback });
+            }
+        } catch (error) {
+            console.error("Failed to list monitors:", error);
+        } finally {
+            setMonitorsLoaded(true);
+        }
+    }, [setAppearance]);
 
     useEffect(() => {
-        availableMonitors().then(monitors => {
-            if (!appearance.monitor && monitors.length > 1) {
-                setAppearance({ monitor: monitors[0].name });
-            }
-            setMonitors(monitors);
-        });
-    }, []);
+        void refreshMonitors();
+        window.addEventListener("focus", refreshMonitors);
+        return () => window.removeEventListener("focus", refreshMonitors);
+    }, [refreshMonitors]);
+
+    const selectedMonitor = appearance.monitor && monitors.some((monitor) => monitor.name === appearance.monitor)
+        ? appearance.monitor
+        : monitors.find((monitor) => !!primaryMonitorName && monitor.name === primaryMonitorName)?.name
+        ?? monitors[0]?.name
+        ?? "";
 
     return <div className="flex flex-col gap-y-4 p-6">
-        <h1 className="text-xl font-semibold">{t('appearance', 'Appearance')}</h1>
+        <h1 className="text-xl font-semibold">{t('screen', 'Screen')}</h1>
+
+        <Item variant="muted">
+            <ItemContent>
+                <ItemTitle>
+                    <HugeiconsIcon icon={ComputerIcon} size="1em" />
+                    {t('display', 'Display')}
+                </ItemTitle>
+                <ItemDescription>
+                    {monitorsLoaded && monitors.length <= 1
+                        ? t('extendModeHint', 'If one of your displays does not appear, make sure Windows is set to Extend mode (Win + P).')
+                        : t('changeMonitordisplayForTheVisualisation', 'Change monitor/display for the visualisation.')}
+                </ItemDescription>
+            </ItemContent>
+            <ItemActions>
+                <Select
+                    value={selectedMonitor}
+                    onValueChange={(value) => setAppearance({ monitor: value })}
+                    disabled={monitors.length <= 1}
+                >
+                    <SelectTrigger className="w-72">
+                        <SelectValue placeholder={t('selectDisplay', 'Select Display')} />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectGroup>
+                            {
+                                monitors.map((monitor, index) => {
+                                    const value = monitor.name ?? index.toString();
+                                    const isPrimary = !!monitor.name && monitor.name === primaryMonitorName;
+                                    return (
+                                        <SelectItem key={value} value={value}>
+                                            {t('displayIndex', 'Display {{index}}', { index: index + 1 })}
+                                            {" · "}
+                                            {monitor.size.width}×{monitor.size.height}
+                                            {isPrimary && ` · ${t('primaryDisplay', 'Primary')}`}
+                                        </SelectItem>
+                                    );
+                                })
+                            }
+                        </SelectGroup>
+                    </SelectContent>
+                </Select>
+                <Button
+                    variant="outline"
+                    size="icon"
+                    onClick={() => void refreshMonitors()}
+                    aria-label={t('refreshDisplays', 'Refresh displays')}
+                    title={t('refreshDisplays', 'Refresh displays')}
+                >
+                    <HugeiconsIcon icon={Refresh01Icon} />
+                </Button>
+            </ItemActions>
+        </Item>
 
         <h2 className="text-sm text-muted-foreground font-medium">{t('position', 'Position')}</h2>
-        {
-            monitors.length > 1 &&
-            <Item variant="muted">
-                <ItemContent>
-                    <ItemTitle>
-                        <HugeiconsIcon icon={ComputerIcon} size="1em" />
-                        {t('display', 'Display')}
-                    </ItemTitle>
-                    <ItemDescription>
-                        {t('changeMonitordisplayForTheVisualisation', 'Change monitor/display for the visualisation.')}
-                    </ItemDescription>
-                </ItemContent>
-                <ItemActions>
-                    <Select
-                        value={appearance.monitor ?? ""}
-                        onValueChange={(value) => {
-                            setAppearance({ monitor: value });
-                        }}
-                    >
-                        <SelectTrigger className="w-32">
-                            <SelectValue placeholder={t('selectDisplay', 'Select Display')} />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectGroup>
-                                {
-                                    monitors.map((monitor, index) => (
-                                        <SelectItem key={monitor.name} value={monitor.name ?? index.toString()}>
-                                            {monitor.name ?? t('displayIndex', 'Display {{index}}', { index: index + 1 })} ({monitor.size.width}x{monitor.size.height})
-                                        </SelectItem>
-                                    ))
-                                }
-                            </SelectGroup>
-                        </SelectContent>
-                    </Select>
-                </ItemActions>
-            </Item>
-        }
 
         <Item variant="muted">
             <ItemContent className="self-start">
                 <ItemTitle>
-                    <HugeiconsIcon icon={TextAlignLeftIcon} size="1em" /> {t('alignment', 'Alignment')}
+                    <HugeiconsIcon icon={TextAlignLeftIcon} size="1em" /> {t('screenAlignment', 'Screen alignment')}
                 </ItemTitle>
                 <ItemDescription>
                     {t('positionOfTheKeyVisualizationOnTheScreen', 'Position of the key visualization on the screen')}
@@ -140,7 +189,29 @@ export const AppearanceSettings = () => {
             </ItemActions>
         </Item>
 
-        <h2 className="text-sm text-muted-foreground font-medium">{t('animation', 'Animation')}</h2>
+        <Item variant="muted">
+            <ItemContent>
+                <ItemTitle>{t('direction', 'Direction')}</ItemTitle>
+            </ItemContent>
+            <ItemActions>
+                <ToggleGroup
+                    size="sm"
+                    type="single"
+                    variant="outline"
+                    value={appearance.flexDirection}
+                    onValueChange={(value) => setAppearance({ flexDirection: value as KeyStyleState["appearance"]["flexDirection"] })}
+                >
+                    <ToggleGroupItem value="row" aria-label={t('horizontal', 'Horizontal')}>
+                        <HugeiconsIcon icon={ArrowHorizontalIcon} strokeWidth={2} size={10} /> {t('row', 'Row')}
+                    </ToggleGroupItem>
+                    <ToggleGroupItem value="column" aria-label={t('vertical', 'Vertical')}>
+                        <HugeiconsIcon icon={ArrowVerticalIcon} strokeWidth={2} /> {t('column', 'Column')}
+                    </ToggleGroupItem>
+                </ToggleGroup>
+            </ItemActions>
+        </Item>
+
+        <h2 className="text-sm text-muted-foreground font-medium">{t('permanence', 'Permanence')}</h2>
         <Item variant="muted">
             <ItemContent>
                 <ItemTitle>
@@ -164,11 +235,42 @@ export const AppearanceSettings = () => {
         <Item variant="muted">
             <ItemContent>
                 <ItemTitle>
-                    <HugeiconsIcon icon={KeyframesDoubleIcon} size="1em" /> {t('animation', 'Animation')}
+                    <HugeiconsIcon icon={LayerIcon} size="1em" /> {t('history', 'History')}
+                </ItemTitle>
+                <ItemDescription>
+                    {t('keepPreviouslyPressedKeystrokesInTheView', 'Keep previously pressed keystrokes in the view')}
+                </ItemDescription>
+            </ItemContent>
+            <ItemActions>
+                <Switch checked={showEventHistory} onCheckedChange={setShowEventHistory} />
+            </ItemActions>
+        </Item>
+
+        <Item variant="muted" inert={!showEventHistory} className={showEventHistory ? "" : "pointer-events-none opacity-50"}>
+            <ItemContent>
+                <ItemTitle>{t('maxCount', 'Max Count')}</ItemTitle>
+            </ItemContent>
+            <ItemActions className="max-w-20">
+                <NumberInput
+                    className="h-8"
+                    value={maxHistory}
+                    onChange={setMaxHistory}
+                    minValue={2}
+                    maxValue={12}
+                    isDisabled={!showEventHistory}
+                />
+            </ItemActions>
+        </Item>
+
+        <h2 className="text-sm text-muted-foreground font-medium">{t('animation', 'Animation')}</h2>
+        <Item variant="muted">
+            <ItemContent>
+                <ItemTitle>
+                    <HugeiconsIcon icon={KeyframesDoubleIcon} size="1em" /> {t('effect', 'Effect')}
                 </ItemTitle>
             </ItemContent>
             <ItemActions>
-                <Select value={appearance.animation} onValueChange={(value) => setAppearance({ animation: value as any })}>
+                <Select value={appearance.animation} onValueChange={(value) => setAppearance({ animation: value as KeyStyleState["appearance"]["animation"] })}>
                     <SelectTrigger className="w-32">
                         <SelectValue />
                     </SelectTrigger>
