@@ -21,7 +21,7 @@ export const useUiStore = create<UiState>()(
         (set) => ({
             compactDescriptions: false,
             setCompactDescriptions: (compactDescriptions) => set({ compactDescriptions }),
-            advancedColors: false,
+            advancedColors: true,
             setAdvancedColors: (advancedColors) => set({ advancedColors }),
             accentPrimary: DEFAULT_ACCENT_PRIMARY,
             accentSecondary: DEFAULT_ACCENT_SECONDARY,
