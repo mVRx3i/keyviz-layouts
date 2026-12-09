@@ -168,6 +168,7 @@ function ItemTitle({ className, ...props }: React.ComponentProps<"div">) {
 function ItemDescription({ className, children, ...props }: React.ComponentProps<"div">) {
   const { t } = useTranslation()
   const compactDescriptions = useUiStore((state) => state.compactDescriptions)
+  const advancedColors = useUiStore((state) => state.advancedColors)
 
   return (
     <div
@@ -185,6 +186,7 @@ function ItemDescription({ className, children, ...props }: React.ComponentProps
           aria-label={t('moreInformation', 'More information')}
           className={cn(
             "inline-flex h-6 w-6 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
+            advancedColors && "text-accent-secondary hover:text-accent-secondary",
             !compactDescriptions && "@min-[552px]:hidden"
           )}
         >

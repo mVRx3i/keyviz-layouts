@@ -24,8 +24,7 @@
         "focusable": false,
         "visible": false
       }
-    ],
-    "macOSPrivateApi": true
+    ]
   },
   "bundle": {
     "active": true,
