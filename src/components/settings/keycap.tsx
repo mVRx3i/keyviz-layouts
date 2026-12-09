@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
 import { AlignHorizontalCenterIcon, AlignLeftIcon, AlignRightIcon, Download01Icon, FilterHorizontalIcon, FilterIcon, Refresh01Icon, Upload01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { toast } from "sonner";
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "../ui/collapsible";
+import { SettingsSection } from "../ui/settings-section";
 import { CustomFilter } from "../custom-filter";
 import { FontPicker } from "./font-picker";
 import { useTranslation } from 'react-i18next'
@@ -68,9 +68,9 @@ export const KeycapSettings = () => {
     }
 
     return <div className="flex flex-col p-6 gap-y-4">
-        <h1 className="text-xl font-semibold">{t('keycaps', 'Keys')}</h1>
+        <h1 className="text-xl font-semibold text-accent-primary">{t('keycaps', 'Keys')}</h1>
 
-        <h2 className="text-sm text-muted-foreground font-medium">{t('input', 'Input')}</h2>
+        <SettingsSection id="keys-input" title={t('input', 'Input')}>
         <Item variant="muted">
             <ItemContent>
                 <ItemTitle>
@@ -114,7 +114,9 @@ export const KeycapSettings = () => {
             </ItemActions>
         </Item>
 
-        <h2 className="text-sm text-muted-foreground font-medium">{t('preset', 'Preset')}</h2>
+        </SettingsSection>
+
+        <SettingsSection id="keys-preset" title={t('preset', 'Preset')}>
         <Item variant="muted">
             <ItemActions className="w-full flex-wrap">
                 <Select value={appearance.style} onValueChange={onStyleChange}>
@@ -152,12 +154,9 @@ export const KeycapSettings = () => {
                 </div>
             </ItemActions>
         </Item>
+        </SettingsSection>
 
-        <Collapsible defaultOpen={true}>
-            <CollapsibleTrigger>
-                <h2 className="text-sm text-muted-foreground font-medium">{t('content', 'Content')}</h2>
-            </CollapsibleTrigger>
-            <CollapsibleContent className="flex flex-col gap-y-4 pt-4">
+        <SettingsSection id="keys-content" title={t('content', 'Content')}>
                 <div className="grid grid-cols-1 gap-4 @min-[574px]:grid-cols-[240px_1fr]">
                     <div className="flex w-full max-w-[240px] flex-col gap-y-2">
                         <div className="text-sm font-medium">{t('contentAlignment', 'Content alignment')}</div>
@@ -515,14 +514,9 @@ export const KeycapSettings = () => {
                         }
                     </>
                 }
-            </CollapsibleContent>
-        </Collapsible>
+        </SettingsSection>
 
-        <Collapsible>
-            <CollapsibleTrigger>
-                <h2 className="text-sm text-muted-foreground font-medium">{t('colors', 'Colors')}</h2>
-            </CollapsibleTrigger>
-            <CollapsibleContent className="flex flex-col gap-y-4 pt-4">
+        <SettingsSection id="keys-colors" title={t('colors', 'Colors')} defaultOpen={false}>
                 <Item variant="muted">
                     <ItemContent>
                         <ItemTitle>{t('highlightModifier', 'Highlight Modifier')}</ItemTitle>
@@ -652,14 +646,9 @@ export const KeycapSettings = () => {
                         }
                     </>
                 }
-            </CollapsibleContent>
-        </Collapsible>
+        </SettingsSection>
 
-        <Collapsible>
-            <CollapsibleTrigger>
-                <h2 className="text-sm text-muted-foreground font-medium">{t('border', 'Border')}</h2>
-            </CollapsibleTrigger>
-            <CollapsibleContent className="flex flex-col gap-y-4 pt-4">
+        <SettingsSection id="keys-border" title={t('border', 'Border')} defaultOpen={false}>
                 <Item variant="muted">
                     <ItemContent>
                         <ItemTitle>{t('radius', 'Corner Radius')}</ItemTitle>
@@ -729,14 +718,9 @@ export const KeycapSettings = () => {
                         </Item>
                     }
                 </ItemGrid>
-            </CollapsibleContent>
-        </Collapsible>
+        </SettingsSection>
 
-        <Collapsible>
-            <CollapsibleTrigger>
-                <h2 className="text-sm text-muted-foreground font-medium">{t('background', 'Background')}</h2>
-            </CollapsibleTrigger>
-            <CollapsibleContent className="flex flex-col gap-y-4 pt-4">
+        <SettingsSection id="keys-background" title={t('background', 'Background')} defaultOpen={false}>
                 <ItemGrid>
                     <Item variant="muted">
                         <ItemContent className="min-h-6 h-full justify-center">
@@ -755,7 +739,6 @@ export const KeycapSettings = () => {
                         </ItemActions>
                     </Item>
                 </ItemGrid>
-            </CollapsibleContent>
-        </Collapsible>
+        </SettingsSection>
     </div>;
 }

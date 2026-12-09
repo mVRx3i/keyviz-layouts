@@ -3,14 +3,15 @@ import { invoke } from '@tauri-apps/api/core';
 import { ShortcutRecorder } from '@/components/shortcut-recorder';
 import { useTheme } from '@/components/theme-provider';
 import { Button } from '@/components/ui/button';
-import { Item, ItemActions, ItemContent, ItemDescription, ItemHeader, ItemTitle } from "@/components/ui/item";
+import { ColorInput } from '@/components/ui/color-picker';
+import { Item, ItemActions, ItemContent, ItemDescription, ItemGrid, ItemHeader, ItemTitle } from "@/components/ui/item";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import type { KeyboardLayout } from "@/lib/keymaps";
 import { useKeyEvent } from "@/stores/key_event";
 import { useKeyStyle } from "@/stores/key_style";
 import { useUiStore } from "@/stores/ui";
-import { InformationSquareIcon, InternetIcon, KeyboardIcon, PaintBoardIcon, ToggleOnIcon } from "@hugeicons/core-free-icons";
+import { ColorsIcon, InformationSquareIcon, InternetIcon, KeyboardIcon, PaintBoardIcon, ToggleOnIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
@@ -34,6 +35,11 @@ export const GeneralSettings = () => {
 
     const compactDescriptions = useUiStore(state => state.compactDescriptions);
     const setCompactDescriptions = useUiStore(state => state.setCompactDescriptions);
+    const advancedColors = useUiStore(state => state.advancedColors);
+    const setAdvancedColors = useUiStore(state => state.setAdvancedColors);
+    const accentPrimary = useUiStore(state => state.accentPrimary);
+    const accentSecondary = useUiStore(state => state.accentSecondary);
+    const setAccentColors = useUiStore(state => state.setAccentColors);
 
     const changeKeyboardLayout = (layout: KeyboardLayout) => {
         invoke('set_keyboard_layout', { layout })
@@ -54,7 +60,7 @@ export const GeneralSettings = () => {
     };
 
     return <div className="flex flex-col gap-y-4 p-6">
-        <h1 className="text-xl font-semibold">{t('application', 'Application')}</h1>
+        <h1 className="text-xl font-semibold text-accent-primary">{t('application', 'Application')}</h1>
 
         <Item variant="muted">
             <ItemContent>
@@ -138,6 +144,50 @@ export const GeneralSettings = () => {
                 </Select>
             </ItemActions>
         </Item>
+
+        <Item variant="muted">
+            <ItemContent>
+                <ItemTitle>
+                    <HugeiconsIcon icon={ColorsIcon} size="1em" /> {t('advancedColors', 'Advanced colors')}
+                </ItemTitle>
+                <ItemDescription>
+                    {t('advancedColorsDescription', 'Use your own accent colors for the icons, titles and section headings of the interface.')}
+                </ItemDescription>
+            </ItemContent>
+            <ItemActions>
+                <Switch
+                    checked={advancedColors}
+                    onCheckedChange={setAdvancedColors}
+                />
+            </ItemActions>
+        </Item>
+
+        {advancedColors && (
+            <ItemGrid>
+                <Item variant="muted">
+                    <ItemContent>
+                        <ItemTitle className="line-clamp-none">{t('accentPrimary', 'Primary accent color')}</ItemTitle>
+                    </ItemContent>
+                    <ItemActions>
+                        <ColorInput
+                            value={accentPrimary}
+                            onChange={(primary) => setAccentColors({ primary })}
+                        />
+                    </ItemActions>
+                </Item>
+                <Item variant="muted">
+                    <ItemContent>
+                        <ItemTitle className="line-clamp-none">{t('accentSecondary', 'Secondary accent color')}</ItemTitle>
+                    </ItemContent>
+                    <ItemActions>
+                        <ColorInput
+                            value={accentSecondary}
+                            onChange={(secondary) => setAccentColors({ secondary })}
+                        />
+                    </ItemActions>
+                </Item>
+            </ItemGrid>
+        )}
 
         <Item variant="muted">
             <ItemContent>

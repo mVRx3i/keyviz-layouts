@@ -20,7 +20,7 @@ export const SidebarItem = ({ item, isActive, collapsed = false, onClick, classN
 
     const content = (
         <>
-            <HugeiconsIcon icon={item.icon} size="1.1em" strokeWidth={isActive ? 2.5 : 2} />
+            <HugeiconsIcon icon={item.icon} size="1.1em" strokeWidth={isActive ? 2.5 : 2} className="text-accent-primary" />
             {!collapsed && <span>{item.title}</span>}
         </>
     );

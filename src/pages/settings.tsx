@@ -7,6 +7,7 @@ import { SidebarItem } from "@/components/ui/sidebar-item";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useAppVersion } from "@/hooks/use-app-version";
 import { cn } from "@/lib/utils";
+import { useUiStore } from "@/stores/ui";
 import { ComputerIcon, InformationSquareIcon, KeyboardIcon, Mouse09Icon, PanelLeftCloseIcon, PanelLeftOpenIcon, Settings03Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useTranslation } from 'react-i18next'
@@ -38,6 +39,21 @@ const Settings = () => {
     useEffect(() => {
         localStorage.setItem(SIDEBAR_COLLAPSED_KEY, String(collapsed));
     }, [collapsed]);
+
+    const advancedColors = useUiStore(state => state.advancedColors);
+    const accentPrimary = useUiStore(state => state.accentPrimary);
+    const accentSecondary = useUiStore(state => state.accentSecondary);
+
+    useEffect(() => {
+        const root = document.documentElement;
+        if (advancedColors) {
+            root.style.setProperty("--accent-primary", accentPrimary);
+            root.style.setProperty("--accent-secondary", accentSecondary);
+        } else {
+            root.style.removeProperty("--accent-primary");
+            root.style.removeProperty("--accent-secondary");
+        }
+    }, [advancedColors, accentPrimary, accentSecondary]);
 
     const sidebarToggleLabel = collapsed
         ? t('expandSidebar', 'Expand sidebar')

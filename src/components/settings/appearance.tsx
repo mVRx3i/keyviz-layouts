@@ -6,6 +6,7 @@ import { Item, ItemActions, ItemContent, ItemDescription, ItemTitle } from "@/co
 import { NumberInput } from "@/components/ui/number-input";
 import { NumberScrubber } from "@/components/ui/number-input-scrub";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { SettingsSection } from "@/components/ui/settings-section";
 import { Switch } from "@/components/ui/switch";
 import { Toggle } from "@/components/ui/toggle";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
@@ -69,7 +70,7 @@ export const AppearanceSettings = () => {
         ?? "";
 
     return <div className="flex flex-col gap-y-4 p-6">
-        <h1 className="text-xl font-semibold">{t('screen', 'Screen')}</h1>
+        <h1 className="text-xl font-semibold text-accent-primary">{t('screen', 'Screen')}</h1>
 
         <Item variant="muted">
             <ItemContent>
@@ -123,7 +124,7 @@ export const AppearanceSettings = () => {
             </ItemActions>
         </Item>
 
-        <h2 className="text-sm text-muted-foreground font-medium">{t('position', 'Position')}</h2>
+        <SettingsSection id="screen-position" title={t('position', 'Position')}>
 
         <Item variant="muted">
             <ItemContent className="self-start">
@@ -211,7 +212,9 @@ export const AppearanceSettings = () => {
             </ItemActions>
         </Item>
 
-        <h2 className="text-sm text-muted-foreground font-medium">{t('permanence', 'Permanence')}</h2>
+        </SettingsSection>
+
+        <SettingsSection id="screen-permanence" title={t('permanence', 'Permanence')}>
         <Item variant="muted">
             <ItemContent>
                 <ItemTitle>
@@ -262,7 +265,9 @@ export const AppearanceSettings = () => {
             </ItemActions>
         </Item>
 
-        <h2 className="text-sm text-muted-foreground font-medium">{t('animation', 'Animation')}</h2>
+        </SettingsSection>
+
+        <SettingsSection id="screen-animation" title={t('animation', 'Animation')}>
         <Item variant="muted">
             <ItemContent>
                 <ItemTitle>
@@ -307,5 +312,6 @@ export const AppearanceSettings = () => {
                 />
             </ItemActions>
         </Item>
+        </SettingsSection>
     </div>;
 }

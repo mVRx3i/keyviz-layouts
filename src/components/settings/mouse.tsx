@@ -1,6 +1,7 @@
 import { ColorInput } from "@/components/ui/color-picker";
 import { Item, ItemActions, ItemContent, ItemDescription, ItemGrid, ItemTitle } from "@/components/ui/item";
 import { NumberInput } from "@/components/ui/number-input";
+import { SettingsSection } from "@/components/ui/settings-section";
 import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
 import { useKeyEvent } from "@/stores/key_event";
@@ -27,7 +28,7 @@ export const MouseSettings = () => {
     const [offsetLinked, setOffsetLinked] = useState(true);
 
     return <div className="flex flex-col gap-y-4 p-6">
-        <h1 className="text-xl font-semibold">{t('mouse', 'Mouse')}</h1>
+        <h1 className="text-xl font-semibold text-accent-primary">{t('mouse', 'Mouse')}</h1>
 
         <Item variant="muted">
             <ItemContent>
@@ -47,7 +48,7 @@ export const MouseSettings = () => {
         </Item>
 
         <div inert={!showMouseEvents} className={cn("flex flex-col gap-y-4", !showMouseEvents && "pointer-events-none opacity-50")}>
-            <h2 className="text-sm text-muted-foreground font-medium">{t('cursorHighlight', 'Cursor Highlight')}</h2>
+            <SettingsSection id="mouse-cursor-highlight" title={t('cursorHighlight', 'Cursor Highlight')}>
             <Item variant="muted">
                 <ItemContent>
                     <ItemTitle>
@@ -117,7 +118,9 @@ export const MouseSettings = () => {
                 </ItemGrid>
             </div>
 
-            <h2 className="text-sm text-muted-foreground font-medium mt-2">{t('buttonIndicator', 'Button Indicator')}</h2>
+            </SettingsSection>
+
+            <SettingsSection id="mouse-button-indicator" title={t('buttonIndicator', 'Button Indicator')}>
             <Item variant="muted">
                 <ItemContent>
                     <ItemTitle>
@@ -210,7 +213,9 @@ export const MouseSettings = () => {
                 </Item>
             </div>
 
-            <h2 className="text-sm text-muted-foreground font-medium mt-2">{t('drag', 'Drag')}</h2>
+            </SettingsSection>
+
+            <SettingsSection id="mouse-drag" title={t('drag', 'Drag')}>
             <Item variant="muted">
                 <ItemContent>
                     <ItemTitle>
@@ -228,6 +233,7 @@ export const MouseSettings = () => {
                     />
                 </ItemActions>
             </Item>
+            </SettingsSection>
         </div>
     </div>;
 }
