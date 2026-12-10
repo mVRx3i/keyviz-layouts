@@ -33,14 +33,14 @@ export const KeyOverlay = () => {
         paddingInline: appearance.marginX,
         alignItems: alignment.alignItems,
         justifyContent: alignment.justifyContent,
-        gap: text.size * 0.5,
+        gap: text.size * layout.historyGap,
     };
 
     const groupStyle = {
         display: "flex",
         position: "relative" as const,
         alignItems: layout.autoSize ? "center" : undefined,
-        columnGap: appearance.style === "minimal" ? text.size * 0.15 : text.size * 0.3,
+        columnGap: appearance.style === "minimal" ? text.size * 0.15 : text.size * layout.keyGap,
         ...(background.enabled && {
             paddingInline: text.size * 0.4,
             paddingBlock: appearance.style === "minimal" ? text.size * 0.25 : text.size * 0.4,

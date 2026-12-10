@@ -33,6 +33,16 @@ export interface LayoutSettings {
     paddingY: number;
     iconGap: number;
     symbolGap: number;
+    // Gaps between keys, in em of the text size, so they scale with the keycap.
+    // keyGap spaces the keys of one combination, historyGap spaces the groups.
+    keyGap: number;
+    historyGap: number;
+    // How far the lower plate reaches out of the top cap, in em of the text
+    // size. Zero means flush with the cap on that side. Only PBT grows to the
+    // sides; both profiles only grow below the top cap.
+    pbtPlateOverhangX: number;
+    pbtPlateOverhangY: number;
+    lowProfilePlateOverhang: number;
 }
 
 export interface GradientLayer {
@@ -153,6 +163,11 @@ const defaultKeyStyleState: KeyStyleState = {
         paddingY: 10,
         iconGap: 6,
         symbolGap: 0,
+        keyGap: 0.3,
+        historyGap: 0.5,
+        pbtPlateOverhangX: 0.3,
+        pbtPlateOverhangY: 0.55,
+        lowProfilePlateOverhang: 0.25,
     },
     color: {
         color: "#88d2d7bf",

@@ -53,6 +53,12 @@ export const KeycapSettings = () => {
     const allowedKeys = useKeyEvent(state => state.allowedKeys);
 
     const showIconGap = layout.showIcon && text.variant !== "icon";
+    const showEventHistory = useKeyEvent(state => state.showEventHistory);
+
+    // Plate growth and key gap are stored in em so they follow the text size.
+    // The sliders show pixels, which is what the rest of the layout uses.
+    const toPx = (em: number) => Math.round(em * text.size);
+    const toEm = (px: number) => px / text.size;
 
     // Two colors and one angle per layer. Laptop has one layer: the top one.
     const gradientFields = (
@@ -575,7 +581,106 @@ export const KeycapSettings = () => {
                                 </ItemActions>
                             </Item>
                         }
+                {
+                    appearance.style === "pbt" &&
+                    <>
+                        <Item variant="muted">
+                            <ItemContent>
+                                <ItemTitle>{t('plateWidth', 'Lower Plate Width')}</ItemTitle>
+                                <ItemDescription>{t('plateWidthDescription', 'How far the lower plate sticks out on the left and right of the top cap. Zero means flush with the cap.')}</ItemDescription>
+                            </ItemContent>
+                            <ItemActions>
+                                <Slider
+                                    min={0}
+                                    max={40}
+                                    step={1}
+                                    value={[toPx(layout.pbtPlateOverhangX)]}
+                                    onValueChange={(value) => setLayoutStyle({ pbtPlateOverhangX: toEm(value[0]) })}
+                                    className="w-40 h-8 mx-2"
+                                />
+                                <Label className="w-[5ch] font-mono text-right">{toPx(layout.pbtPlateOverhangX)}px</Label>
+                            </ItemActions>
+                        </Item>
+                        <Item variant="muted">
+                            <ItemContent>
+                                <ItemTitle>{t('plateHeight', 'Lower Plate Height')}</ItemTitle>
+                                <ItemDescription>{t('plateHeightDescription', 'How far the lower plate sticks out below the top cap. Zero means flush with the cap.')}</ItemDescription>
+                            </ItemContent>
+                            <ItemActions>
+                                <Slider
+                                    min={0}
+                                    max={40}
+                                    step={1}
+                                    value={[toPx(layout.pbtPlateOverhangY)]}
+                                    onValueChange={(value) => setLayoutStyle({ pbtPlateOverhangY: toEm(value[0]) })}
+                                    className="w-40 h-8 mx-2"
+                                />
+                                <Label className="w-[5ch] font-mono text-right">{toPx(layout.pbtPlateOverhangY)}px</Label>
+                            </ItemActions>
+                        </Item>
                     </>
+                }
+                {
+                    appearance.style === "lowprofile" &&
+                    <Item variant="muted">
+                        <ItemContent>
+                            <ItemTitle>{t('plateBottomHeight', 'Lower Plate Height')}</ItemTitle>
+                            <ItemDescription>{t('plateBottomHeightDescription', 'How far the lower plate reaches below the top cap. Both plates start at the same top point, and zero means flush with the cap.')}</ItemDescription>
+                        </ItemContent>
+                        <ItemActions>
+                            <Slider
+                                min={0}
+                                max={40}
+                                step={1}
+                                value={[toPx(layout.lowProfilePlateOverhang)]}
+                                onValueChange={(value) => setLayoutStyle({ lowProfilePlateOverhang: toEm(value[0]) })}
+                                className="w-40 h-8 mx-2"
+                            />
+                            <Label className="w-[5ch] font-mono text-right">{toPx(layout.lowProfilePlateOverhang)}px</Label>
+                        </ItemActions>
+                    </Item>
+                }
+                    </>
+                }
+                {
+                    appearance.style !== "minimal" &&
+                    <Item variant="muted">
+                        <ItemContent>
+                            <ItemTitle>{t('keyGap', 'Key Gap (Modifiers)')}</ItemTitle>
+                            <ItemDescription>{t('keyGapDescription', 'Space between the keys of one combination, such as Ctrl + C.')}</ItemDescription>
+                        </ItemContent>
+                        <ItemActions>
+                            <Slider
+                                min={0}
+                                max={40}
+                                step={1}
+                                value={[toPx(layout.keyGap)]}
+                                onValueChange={(value) => setLayoutStyle({ keyGap: toEm(value[0]) })}
+                                className="w-40 h-8 mx-2"
+                            />
+                            <Label className="w-[5ch] font-mono text-right">{toPx(layout.keyGap)}px</Label>
+                        </ItemActions>
+                    </Item>
+                }
+                {
+                    appearance.style !== "minimal" && showEventHistory &&
+                    <Item variant="muted">
+                        <ItemContent>
+                            <ItemTitle>{t('historyGap', 'Key Gap (History)')}</ItemTitle>
+                            <ItemDescription>{t('historyGapDescription', 'Space between the keys in the history, in row and in column.')}</ItemDescription>
+                        </ItemContent>
+                        <ItemActions>
+                            <Slider
+                                min={0}
+                                max={40}
+                                step={1}
+                                value={[toPx(layout.historyGap)]}
+                                onValueChange={(value) => setLayoutStyle({ historyGap: toEm(value[0]) })}
+                                className="w-40 h-8 mx-2"
+                            />
+                            <Label className="w-[5ch] font-mono text-right">{toPx(layout.historyGap)}px</Label>
+                        </ItemActions>
+                    </Item>
                 }
         </SettingsSection>
 

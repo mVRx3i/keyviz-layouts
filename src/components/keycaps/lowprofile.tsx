@@ -18,14 +18,17 @@ export const LowProfileKeycap = ({ event, isPressed, lastest }: KeycapProps) => 
     const textColor = event.isModifier() && modifier.highlight ? modifier.textColor : text.color;
     const borderColor = event.isModifier() && modifier.highlight ? modifier.borderColor : border.color;
     const gradient = event.isModifier() && modifier.highlight ? modifier.gradient : color.gradient;
+    // Without fit-to-content the plate uses its base overhang, so the adjusted
+    // value only applies while the content controls are on.
+    const plateOverhang = layout.autoSize ? layout.lowProfilePlateOverhang : 0.25;
 
     return (
         <div
             style={{
                 position: "relative",
-                height: layout.autoSize ? "auto" : text.size * 2.5,
+                height: layout.autoSize ? "auto" : text.size * (2.25 + plateOverhang),
                 minWidth: layout.autoSize ? undefined : text.size * (event.isModifier() ? 2.5 : 2.25),
-                ...(layout.autoSize && { paddingBottom: text.size * 0.25 }),
+                ...(layout.autoSize && { paddingBottom: text.size * plateOverhang }),
             }}
         >
             {(lastest && showPressCount && event.pressedCount > 1) && <PressCount count={event.pressedCount} />}
@@ -56,12 +59,17 @@ export const LowProfileKeycap = ({ event, isPressed, lastest }: KeycapProps) => 
             >
                 <KeycapBase event={event} />
             </motion.div>
-            <div
+            {/* Both plates share the same top edge, so the lower plate only shows
+                below the top cap. When the key is pressed the cap sinks, and the
+                plate shrinks from its top by the same distance, so no strip of the
+                plate shows above the cap. */}
+            <motion.div
+                animate={{ top: isPressed ? text.size * 0.25 : 0 }}
+                transition={{ ease: easeInOutExpo, duration: 0.1 }}
                 style={{
                     position: "absolute",
-                    ...(layout.autoSize
-                        ? { top: text.size * 0.25, bottom: 0 }
-                        : { height: text.size * 2.25, bottom: 0 }),
+                    top: 0,
+                    bottom: 0,
                     width: "100%",
                     zIndex: 1,
                     borderStyle: "solid",
