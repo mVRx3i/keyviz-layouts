@@ -1,4 +1,4 @@
-import { easeInOutExpo } from "@/lib/utils";
+import { easeInOutExpo, gradientCss } from "@/lib/utils";
 import { useKeyStyle } from "@/stores/key_style";
 import { motion } from "motion/react";
 import type { KeycapProps } from ".";
@@ -17,6 +17,7 @@ export const LowProfileKeycap = ({ event, isPressed, lastest }: KeycapProps) => 
     const secondaryColor = event.isModifier() && modifier.highlight ? modifier.secondaryColor : color.secondaryColor;
     const textColor = event.isModifier() && modifier.highlight ? modifier.textColor : text.color;
     const borderColor = event.isModifier() && modifier.highlight ? modifier.borderColor : border.color;
+    const gradient = event.isModifier() && modifier.highlight ? modifier.gradient : color.gradient;
 
     return (
         <div
@@ -50,7 +51,7 @@ export const LowProfileKeycap = ({ event, isPressed, lastest }: KeycapProps) => 
                     borderColor: borderColor,
                     borderRadius: border.radius * (text.size * 1.25),
 
-                    background: bgColor,
+                    background: gradient.enabled ? gradientCss(gradient.top) : bgColor,
                 }}
             >
                 <KeycapBase event={event} />
@@ -68,7 +69,7 @@ export const LowProfileKeycap = ({ event, isPressed, lastest }: KeycapProps) => 
                     borderColor: borderColor,
                     borderRadius: border.radius * (text.size * 1.25),
 
-                    background: secondaryColor,
+                    background: gradient.enabled ? gradientCss(gradient.bottom) : secondaryColor,
                 }}
             />
         </div>

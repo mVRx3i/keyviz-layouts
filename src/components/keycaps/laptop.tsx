@@ -1,4 +1,4 @@
-import { darken, lighten } from "@/lib/utils";
+import { darken, gradientCss, lighten } from "@/lib/utils";
 import { useKeyStyle } from "@/stores/key_style";
 import type { KeycapProps } from ".";
 import { KeycapBase } from "./base";
@@ -15,6 +15,7 @@ export const LaptopKeycap = ({ event, lastest, isPressed }: KeycapProps) => {
     const bgColor = event.isModifier() && modifier.highlight ? modifier.color : color.color;
     const textColor = event.isModifier() && modifier.highlight ? modifier.textColor : text.color;
     const borderColor = event.isModifier() && modifier.highlight ? modifier.borderColor : border.color;
+    const gradient = event.isModifier() && modifier.highlight ? modifier.gradient : color.gradient;
 
     return (
         <div
@@ -35,12 +36,14 @@ export const LaptopKeycap = ({ event, lastest, isPressed }: KeycapProps) => {
 
                 borderRadius: border.radius * (text.size * 1.25),
 
-                background: color.useGradient
-                    ? `linear-gradient(oklch(from ${bgColor} clamp(0, calc(l + 0.1), 1) c h), ${bgColor})`
-                    : bgColor,
+                background: gradient.enabled ? gradientCss(gradient.top) : bgColor,
 
                 boxShadow: [
-                    isPressed ? `inset 0 .05em .2em 0 ${darken(bgColor, 0.2)}` : `inset 0 .05em .1em 0 ${lighten(bgColor, 0.2)}`,
+                    // With a gradient the inner shading is neutral, so it does not
+                    // clash with the two chosen colors.
+                    gradient.enabled
+                        ? (isPressed ? "inset 0 .05em .2em 0 #00000040" : "inset 0 .05em .1em 0 #ffffff1f")
+                        : (isPressed ? `inset 0 .05em .2em 0 ${darken(bgColor, 0.2)}` : `inset 0 .05em .1em 0 ${lighten(bgColor, 0.2)}`),
                     border.enabled && `0 0 0 ${border.width}px ${borderColor}`,
                     `0 .1em .1em 0 #00000080`,
                 ].join(", "),

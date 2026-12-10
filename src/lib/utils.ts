@@ -14,6 +14,10 @@ export function darken(hex: string, l: number): string {
   return `oklch(from ${hex} clamp(0, calc(l - ${l}), 1) c h)`;
 }
 
+export function gradientCss({ from, to, angle }: { from: string; to: string; angle: number }): string {
+  return `linear-gradient(${angle}deg, ${from}, ${to})`;
+}
+
 export const easeOutQuint: BezierDefinition = [0.23, 1.00, 0.32, 1.00];
 export const easeInQuint: BezierDefinition = [0.76, 0.05, 0.86, 0.06];
 export const easeInOutExpo: BezierDefinition = [0.86, 0.00, 0.07, 1.00];

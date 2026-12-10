@@ -10,8 +10,9 @@ import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { KeyEventState, useKeyEvent } from "@/stores/key_event";
-import { KeyStyleState, useKeyStyle } from "@/stores/key_style";
+import { KeyStyleState, useKeyStyle, type GradientLayer, type GradientSettings } from "@/stores/key_style";
 import { cn } from "@/lib/utils";
+import { Fragment } from "react";
 import { AlignHorizontalCenterIcon, AlignLeftIcon, AlignRightIcon, Download01Icon, FilterHorizontalIcon, FilterIcon, Refresh01Icon, Upload01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { toast } from "sonner";
@@ -52,6 +53,68 @@ export const KeycapSettings = () => {
     const allowedKeys = useKeyEvent(state => state.allowedKeys);
 
     const showIconGap = layout.showIcon && text.variant !== "icon";
+
+    // Two colors and one angle per layer. Laptop has one layer: the top one.
+    const gradientFields = (
+        gradient: GradientSettings,
+        onChange: (gradient: Partial<GradientSettings>) => void,
+        withLayers: boolean,
+    ) => {
+        const layers = withLayers ? (["top", "bottom"] as const) : (["top"] as const);
+
+        return layers.map((key) => {
+            const layer = gradient[key];
+            const setLayer = (patch: Partial<GradientLayer>) => onChange({ [key]: { ...layer, ...patch } } as Partial<GradientSettings>);
+
+            return <Fragment key={key}>
+                {withLayers &&
+                    <h2 className="text-sm text-muted-foreground font-medium">
+                        {key === "top" ? t('gradientTopLayer', 'Top Layer') : t('gradientBottomLayer', 'Bottom Layer')}
+                    </h2>
+                }
+                <ItemGrid>
+                    <Item variant="muted">
+                        <ItemContent>
+                            <ItemTitle className="line-clamp-none">{t('gradientStartColor', 'Start Color')}</ItemTitle>
+                        </ItemContent>
+                        <ItemActions>
+                            <ColorInput
+                                value={layer.from}
+                                onChange={(from) => setLayer({ from })}
+                            />
+                        </ItemActions>
+                    </Item>
+                    <Item variant="muted">
+                        <ItemContent>
+                            <ItemTitle className="line-clamp-none">{t('gradientEndColor', 'End Color')}</ItemTitle>
+                        </ItemContent>
+                        <ItemActions>
+                            <ColorInput
+                                value={layer.to}
+                                onChange={(to) => setLayer({ to })}
+                            />
+                        </ItemActions>
+                    </Item>
+                </ItemGrid>
+                <Item variant="muted">
+                    <ItemContent>
+                        <ItemTitle>{t('gradientAngle', 'Angle')}</ItemTitle>
+                    </ItemContent>
+                    <ItemActions>
+                        <Slider
+                            min={0}
+                            max={360}
+                            step={1}
+                            value={[layer.angle]}
+                            onValueChange={(value) => setLayer({ angle: value[0] })}
+                            className="w-40 h-8 mx-2"
+                        />
+                        <Label className="w-[4ch] font-mono text-right">{layer.angle}°</Label>
+                    </ItemActions>
+                </Item>
+            </Fragment>;
+        });
+    };
 
     const onStyleChange = (value: string) => {
         if (value === "minimal") {
@@ -550,43 +613,33 @@ export const KeycapSettings = () => {
                 {
                     appearance.style !== "minimal" &&
                     <>
-                        {
-                            appearance.style !== "lowprofile" &&
-                            <Item variant="muted">
-                                <ItemContent>
-                                    <ItemTitle>{t('gradient', 'Gradient')}</ItemTitle>
-                                </ItemContent>
-                                <ItemActions>
-                                    <Switch
-                                        checked={color.useGradient}
-                                        onCheckedChange={(useGradient) => setColorStyle({ useGradient })}
-                                    />
-                                </ItemActions>
-                            </Item>
-                        }
-                        {
+                        <Item variant="muted">
+                            <ItemContent>
+                                <ItemTitle>{t('gradientNormalKeys', 'Gradient (normal keys)')}</ItemTitle>
+                                <ItemDescription>{t('gradientNormalKeysDescription', 'Replaces the normal key colors with two colors and a direction.')}</ItemDescription>
+                            </ItemContent>
+                            <ItemActions>
+                                <Switch
+                                    checked={color.gradient.enabled}
+                                    onCheckedChange={(enabled) => setColorStyle({ gradient: { ...color.gradient, enabled } })}
+                                />
+                            </ItemActions>
+                        </Item>
+                        {color.gradient.enabled && gradientFields(
+                            color.gradient,
+                            (gradient) => setColorStyle({ gradient: { ...color.gradient, ...gradient } }),
+                            appearance.style !== "laptop",
+                        )}
+                        {!color.gradient.enabled && (
                             (appearance.style === "laptop") ?
-                                <ItemGrid>
-                                    <Item variant="muted" className={modifier.highlight ? "" : "col-span-2"}>
-                                        <ItemContent>
-                                            <ItemTitle className="line-clamp-none">{t('keyColorNormal', 'Key Color (Normal)')}</ItemTitle>
-                                        </ItemContent>
-                                        <ItemActions>
-                                            <ColorInput value={color.color} onChange={(color) => setColorStyle({ color })} />
-                                        </ItemActions>
-                                    </Item>
-                                    {
-                                        modifier.highlight &&
-                                        <Item variant="muted">
-                                            <ItemContent>
-                                                <ItemTitle className="line-clamp-none">{t('keyColorModifier', 'Key Color (Modifier)')}</ItemTitle>
-                                            </ItemContent>
-                                            <ItemActions>
-                                                <ColorInput value={modifier.color} onChange={(color) => setModifierStyle({ color })} />
-                                            </ItemActions>
-                                        </Item>
-                                    }
-                                </ItemGrid> :
+                                <Item variant="muted">
+                                    <ItemContent>
+                                        <ItemTitle className="line-clamp-none">{t('keyColorNormal', 'Key Color (Normal)')}</ItemTitle>
+                                    </ItemContent>
+                                    <ItemActions>
+                                        <ColorInput value={color.color} onChange={(color) => setColorStyle({ color })} />
+                                    </ItemActions>
+                                </Item> :
                                 <>
                                     {modifier.highlight && <h2 className="text-sm text-muted-foreground font-medium">{t('normalKeyColors', 'Normal Key Colors')}</h2>}
                                     <ItemGrid>
@@ -613,36 +666,59 @@ export const KeycapSettings = () => {
                                             </ItemActions>
                                         </Item>
                                     </ItemGrid>
-                                    {
-                                        modifier.highlight && <>
-                                            <h2 className="text-sm text-muted-foreground font-medium">{t('modifierKeyColors', 'Modifier Key Colors')}</h2>
-                                            <ItemGrid>
-                                                <Item variant="muted">
-                                                    <ItemContent>
-                                                        <ItemTitle className="line-clamp-none">{t('primaryColorTop', 'Primary Color (Top)')}</ItemTitle>
-                                                    </ItemContent>
-                                                    <ItemActions>
-                                                        <ColorInput
-                                                            value={modifier.color}
-                                                            onChange={(color) => setModifierStyle({ color })}
-                                                        />
-                                                    </ItemActions>
-                                                </Item>
-                                                <Item variant="muted">
-                                                    <ItemContent>
-                                                        <ItemTitle className="line-clamp-none">{t('secondaryColorBottom', 'Secondary Color (Bottom)')}</ItemTitle>
-                                                    </ItemContent>
-                                                    <ItemActions>
-                                                        <ColorInput
-                                                            value={modifier.secondaryColor}
-                                                            onChange={(secondaryColor) => setModifierStyle({ secondaryColor })}
-                                                        />
-                                                    </ItemActions>
-                                                </Item>
-                                            </ItemGrid>
-                                        </>
-                                    }
                                 </>
+                        )}
+                        {
+                            modifier.highlight &&
+                            <>
+                                <h2 className="text-sm text-muted-foreground font-medium">{t('modifierKeyColors', 'Modifier Key Colors')}</h2>
+                                <Item variant="muted">
+                                    <ItemContent>
+                                        <ItemTitle>{t('gradientModifierKeys', 'Gradient (modifier keys)')}</ItemTitle>
+                                        <ItemDescription>{t('gradientModifierKeysDescription', 'Replaces the modifier key colors with two colors and a direction.')}</ItemDescription>
+                                    </ItemContent>
+                                    <ItemActions>
+                                        <Switch
+                                            checked={modifier.gradient.enabled}
+                                            onCheckedChange={(enabled) => setModifierStyle({ gradient: { ...modifier.gradient, enabled } })}
+                                        />
+                                    </ItemActions>
+                                </Item>
+                                {modifier.gradient.enabled
+                                    ? gradientFields(
+                                        modifier.gradient,
+                                        (gradient) => setModifierStyle({ gradient: { ...modifier.gradient, ...gradient } }),
+                                        appearance.style !== "laptop",
+                                    )
+                                    : (appearance.style === "laptop")
+                                        ? <Item variant="muted">
+                                            <ItemContent>
+                                                <ItemTitle className="line-clamp-none">{t('keyColorModifier', 'Key Color (Modifier)')}</ItemTitle>
+                                            </ItemContent>
+                                            <ItemActions>
+                                                <ColorInput value={modifier.color} onChange={(color) => setModifierStyle({ color })} />
+                                            </ItemActions>
+                                        </Item>
+                                        : <ItemGrid>
+                                            <Item variant="muted">
+                                                <ItemContent>
+                                                    <ItemTitle className="line-clamp-none">{t('primaryColorTop', 'Primary Color (Top)')}</ItemTitle>
+                                                </ItemContent>
+                                                <ItemActions>
+                                                    <ColorInput value={modifier.color} onChange={(color) => setModifierStyle({ color })} />
+                                                </ItemActions>
+                                            </Item>
+                                            <Item variant="muted">
+                                                <ItemContent>
+                                                    <ItemTitle className="line-clamp-none">{t('secondaryColorBottom', 'Secondary Color (Bottom)')}</ItemTitle>
+                                                </ItemContent>
+                                                <ItemActions>
+                                                    <ColorInput value={modifier.secondaryColor} onChange={(secondaryColor) => setModifierStyle({ secondaryColor })} />
+                                                </ItemActions>
+                                            </Item>
+                                        </ItemGrid>
+                                }
+                            </>
                         }
                     </>
                 }

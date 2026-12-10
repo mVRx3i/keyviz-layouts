@@ -1,4 +1,4 @@
-import { darken, easeInOutExpo } from "@/lib/utils";
+import { easeInOutExpo, gradientCss } from "@/lib/utils";
 import { useKeyStyle } from "@/stores/key_style";
 import { motion } from "motion/react";
 import { KeycapProps } from ".";
@@ -17,6 +17,7 @@ export const PBTKeycap = ({ event, isPressed, lastest }: KeycapProps) => {
     const secondaryBgColor = event.isModifier() && modifier.highlight ? modifier.secondaryColor : color.secondaryColor;
     const textColor = event.isModifier() && modifier.highlight ? modifier.textColor : text.color;
     const borderColor = event.isModifier() && modifier.highlight ? modifier.borderColor : border.color;
+    const gradient = event.isModifier() && modifier.highlight ? modifier.gradient : color.gradient;
 
     return (
         <div
@@ -29,9 +30,7 @@ export const PBTKeycap = ({ event, isPressed, lastest }: KeycapProps) => {
                     paddingBottom: text.size * 0.55,
                 }),
                 borderRadius: border.radius * (text.size * 1.25),
-                background: color.useGradient
-                    ? `linear-gradient(to bottom right, ${secondaryBgColor}, ${darken(secondaryBgColor, 0.2)})`
-                    : secondaryBgColor,
+                background: gradient.enabled ? gradientCss(gradient.bottom) : secondaryBgColor,
                 boxShadow: `0 0 0 ${border.enabled ? border.width : 0}px ${borderColor}`,
             }}
         >
@@ -54,14 +53,12 @@ export const PBTKeycap = ({ event, isPressed, lastest }: KeycapProps) => {
                     fontSize: text.size,
                     color: textColor,
 
-                    borderBottom: `.06em solid ${bgColor}`,
+                    borderBottom: `.06em solid ${gradient.enabled ? gradient.top.to : bgColor}`,
                     borderRadius: border.radius * (text.size * 1.25),
 
-                    background: color.useGradient
-                        ? `linear-gradient(to right, ${darken(bgColor, 0.1)}, ${bgColor})`
-                        : bgColor,
+                    background: gradient.enabled ? gradientCss(gradient.top) : bgColor,
 
-                    boxShadow: color.useGradient ? '' : `0 0 0 ${border.enabled ? border.width : 0}px ${borderColor}`,
+                    boxShadow: `0 0 0 ${border.enabled ? border.width : 0}px ${borderColor}`,
                 }}
             >
                 <KeycapBase event={event} />

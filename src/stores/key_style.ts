@@ -35,16 +35,29 @@ export interface LayoutSettings {
     symbolGap: number;
 }
 
+export interface GradientLayer {
+    from: string;
+    to: string;
+    angle: number;
+}
+
+export interface GradientSettings {
+    enabled: boolean;
+    top: GradientLayer;
+    bottom: GradientLayer;
+}
+
 export interface ColorSettings {
     color: string;
     secondaryColor: string;
-    useGradient: boolean;
+    gradient: GradientSettings;
 }
 
 export interface ModifierSettings {
     highlight: boolean;
     color: string;
     secondaryColor: string;
+    gradient: GradientSettings;
     textColor: string;
     borderColor: string;
 }
@@ -144,12 +157,21 @@ const defaultKeyStyleState: KeyStyleState = {
     color: {
         color: "#88d2d7bf",
         secondaryColor: "#1e5b6280",
-        useGradient: true,
+        gradient: {
+            enabled: false,
+            top: { from: "#88d2d7bf", to: "#1e5b6280", angle: 0 },
+            bottom: { from: "#1e5b6280", to: "#0f2c3180", angle: 0 },
+        },
     },
     modifier: {
         highlight: true,
         color: "#594681bf",
         secondaryColor: "#422b7380",
+        gradient: {
+            enabled: false,
+            top: { from: "#594681bf", to: "#422b7380", angle: 0 },
+            bottom: { from: "#422b7380", to: "#21153980", angle: 0 },
+        },
         textColor: "#7fe1d1",
         borderColor: "#469b8b",
     },
