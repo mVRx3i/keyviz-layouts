@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { AboutPage, AppearanceSettings, GeneralSettings, KeycapSettings, MouseSettings } from "@/components/settings";
+import { TitleBar, WindowResizeHandles } from "@/components/titlebar";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import { SidebarItem } from "@/components/ui/sidebar-item";
@@ -60,73 +61,77 @@ const Settings = () => {
         : t('collapseSidebar', 'Collapse sidebar');
 
     return (
-        <div className="flex w-screen h-screen overflow-hidden border-t bg-background">
-            <div className={cn(
-                "p-2 flex flex-col gap-y-1 rounded-xl transition-[width] duration-200 ease-out",
-                collapsed ? "w-16" : "w-44"
-            )}>
+        <div className="relative flex h-screen w-screen flex-col overflow-hidden rounded-xl border border-border bg-background">
+            <TitleBar />
+            <div className="flex min-h-0 flex-1 overflow-hidden">
                 <div className={cn(
-                    "flex items-center gap-x-2",
-                    collapsed ? "justify-center m-2" : "m-2 mb-2"
+                    "p-2 flex flex-col gap-y-1 rounded-xl transition-[width] duration-200 ease-out",
+                    collapsed ? "w-16" : "w-44"
                 )}>
-                    <img src="./logo.svg" alt={t('logo', 'logo')} className="w-8 h-8 shrink-0" />
-                    {!collapsed && (
-                        <div className="flex flex-col gap-y-0.5 min-w-0">
-                            <h1 className="text-sm font-semibold truncate">{t('keyviz', 'Keyviz Layouts')}</h1>
-                            <p className="text-xs text-gray-400">v{version || "..."}</p>
-                        </div>
-                    )}
-                </div>
-                {
-                    sideBar.map((item) => (
-                        <SidebarItem
-                            key={item.titleKey}
-                            item={{ title: t(item.titleKey, item.fallback), icon: item.icon }}
-                            isActive={activeTab === item.titleKey}
-                            collapsed={collapsed}
-                            onClick={() => setActiveTab(item.titleKey)}
-                        />
-                    ))
-                }
-                <div className="mt-auto flex gap-2 items-center">
-                    <SidebarItem
-                        item={{ title: t('about', 'About'), icon: InformationSquareIcon }}
-                        isActive={activeTab === "about"}
-                        collapsed={collapsed}
-                        onClick={() => setActiveTab("about")}
-                    />
-                </div>
-            </div>
-            <div className="relative flex items-stretch">
-                <Separator orientation="vertical" />
-                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-10">
-                    <Tooltip>
-                        <TooltipTrigger
-                            type="button"
-                            onClick={() => setCollapsed((value) => !value)}
-                            aria-label={sidebarToggleLabel}
-                            className="flex h-7 w-7 items-center justify-center rounded-md border bg-background text-muted-foreground shadow-sm transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                        >
-                            <HugeiconsIcon
-                                icon={collapsed ? PanelLeftCloseIcon : PanelLeftOpenIcon}
-                                size="0.9em"
+                    <div className={cn(
+                        "flex items-center gap-x-2",
+                        collapsed ? "justify-center m-2" : "m-2 mb-2"
+                    )}>
+                        <img src="./logo.svg" alt={t('logo', 'logo')} className="w-8 h-8 shrink-0" />
+                        {!collapsed && (
+                            <div className="flex flex-col gap-y-0.5 min-w-0">
+                                <h1 className="text-sm font-semibold truncate">{t('keyviz', 'Keyviz Layouts')}</h1>
+                                <p className="text-xs text-gray-400">v{version || "..."}</p>
+                            </div>
+                        )}
+                    </div>
+                    {
+                        sideBar.map((item) => (
+                            <SidebarItem
+                                key={item.titleKey}
+                                item={{ title: t(item.titleKey, item.fallback), icon: item.icon }}
+                                isActive={activeTab === item.titleKey}
+                                collapsed={collapsed}
+                                onClick={() => setActiveTab(item.titleKey)}
                             />
-                        </TooltipTrigger>
-                        <TooltipContent side="right" sideOffset={8}>{sidebarToggleLabel}</TooltipContent>
-                    </Tooltip>
+                        ))
+                    }
+                    <div className="mt-auto flex gap-2 items-center">
+                        <SidebarItem
+                            item={{ title: t('about', 'About'), icon: InformationSquareIcon }}
+                            isActive={activeTab === "about"}
+                            collapsed={collapsed}
+                            onClick={() => setActiveTab("about")}
+                        />
+                    </div>
                 </div>
+                <div className="relative flex items-stretch">
+                    <Separator orientation="vertical" />
+                    <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-10">
+                        <Tooltip>
+                            <TooltipTrigger
+                                type="button"
+                                onClick={() => setCollapsed((value) => !value)}
+                                aria-label={sidebarToggleLabel}
+                                className="flex h-7 w-7 items-center justify-center rounded-md border bg-background text-muted-foreground shadow-sm transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                            >
+                                <HugeiconsIcon
+                                    icon={collapsed ? PanelLeftCloseIcon : PanelLeftOpenIcon}
+                                    size="0.9em"
+                                />
+                            </TooltipTrigger>
+                            <TooltipContent side="right" sideOffset={8}>{sidebarToggleLabel}</TooltipContent>
+                        </Tooltip>
+                    </div>
+                </div>
+                <ScrollArea className="flex-1 relative">
+                    <div className="@container mx-auto w-full max-w-[760px]">
+                        {activeTab === "application" && <GeneralSettings />}
+                        {activeTab === "screen" && <AppearanceSettings />}
+                        {activeTab === "keycaps" && <KeycapSettings />}
+                        {activeTab === "mouse" && <MouseSettings />}
+                        {activeTab === "about" && <AboutPage />}
+                    </div>
+                </ScrollArea>
             </div>
-            <ScrollArea className="flex-1 relative">
-                <div className="@container mx-auto w-full max-w-[760px]">
-                    {activeTab === "application" && <GeneralSettings />}
-                    {activeTab === "screen" && <AppearanceSettings />}
-                    {activeTab === "keycaps" && <KeycapSettings />}
-                    {activeTab === "mouse" && <MouseSettings />}
-                    {activeTab === "about" && <AboutPage />}
-                </div>
-            </ScrollArea>
+            <WindowResizeHandles />
         </div>
-    );
+    )
 }
 
 export default Settings;

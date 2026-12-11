@@ -10,8 +10,9 @@ use tauri::{
 
 mod app;
 use app::commands::{
-    detect_keyboard_layout, get_keyboard_layout, list_font_families, log, set_keyboard_layout,
-    set_locale, set_main_window_monitor, set_toggle_shortcut,
+    detect_keyboard_layout, get_keyboard_layout, get_notice_preferences, hide_settings_window,
+    list_font_families, log, quit, quit_app, reset_notice_preferences, set_keyboard_layout,
+    set_locale, set_main_window_monitor, set_notice_preference, set_toggle_shortcut,
 };
 use app::event::start_listener;
 use app::state::{tray_labels, AppState, TrayMenuItems};
@@ -67,24 +68,31 @@ pub fn run() {
                         app_state.toggle_listener(app, &toggle_item);
                     }
                     "settings" => {
+                        // the window may be hidden in the tray, so show it again
                         if let Some(window) = app.get_webview_window("settings") {
+                            let _ = window.show();
                             let _ = window.set_focus();
+                            let _ = app.emit_to("main", "settings-window", true);
                             return;
                         }
                         let webview_url = tauri::WebviewUrl::App("index.html#/settings".into());
+                        // The window draws its own bar: no native border, and the
+                        // rounded corners come from CSS over a transparent window.
                         WebviewWindowBuilder::new(app, "settings", webview_url.clone())
                             .title("Keyviz Layouts")
-                            .always_on_top(true)
                             .inner_size(800.0, 640.0)
                             .min_inner_size(640.0, 480.0)
                             .max_inner_size(1000.0, 800.0)
                             .maximizable(false)
+                            .decorations(false)
+                            .transparent(true)
+                            .shadow(false)
                             .build()
                             .unwrap();
 
                         app.emit_to("main", "settings-window", true).unwrap();
                     }
-                    "quit" => std::process::exit(0),
+                    "quit" => quit(app),
                     _ => println!("um... what?"),
                 })
                 .build(app);
@@ -101,11 +109,13 @@ pub fn run() {
                 return;
             }
             match event {
+                // closing the settings window closes the whole app, like the
+                // close button of its own bar
                 tauri::WindowEvent::CloseRequested { .. } => {
-                    window
+                    let _ = window
                         .app_handle()
-                        .emit_to("main", "settings-window", false)
-                        .unwrap();
+                        .emit_to("main", "settings-window", false);
+                    quit(window.app_handle());
                 }
                 _ => {}
             }
@@ -118,7 +128,12 @@ pub fn run() {
             get_keyboard_layout,
             set_keyboard_layout,
             detect_keyboard_layout,
-            list_font_families
+            list_font_families,
+            hide_settings_window,
+            quit_app,
+            get_notice_preferences,
+            set_notice_preference,
+            reset_notice_preferences
         ])
         .build(tauri::generate_context!())
         .expect("error while building tauri application");

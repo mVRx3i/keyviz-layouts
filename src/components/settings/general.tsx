@@ -10,6 +10,7 @@ import { Switch } from '@/components/ui/switch';
 import type { KeyboardLayout } from "@/lib/keymaps";
 import { useKeyEvent } from "@/stores/key_event";
 import { useKeyStyle } from "@/stores/key_style";
+import { useNoticesStore } from "@/stores/notices";
 import { useUiStore } from "@/stores/ui";
 import { ColorsIcon, InformationSquareIcon, InternetIcon, KeyboardIcon, PaintBoardIcon, ToggleOnIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
@@ -47,6 +48,17 @@ export const GeneralSettings = () => {
             .catch((error) => {
                 console.error("Failed to save keyboard layout:", error);
                 toast.error(t('keyboardLayoutChangeFailed', 'Failed to change keyboard layout.'));
+            });
+    };
+
+    const resetNotices = useNoticesStore(state => state.resetNotices);
+
+    const showNoticesAgain = () => {
+        resetNotices()
+            .then(() => toast.success(t('noticesRestored', 'The notices will be shown again.')))
+            .catch((error) => {
+                console.error("Failed to reset the notices:", error);
+                toast.error(t('noticesRestoreFailed', 'Failed to show the notices again.'));
             });
     };
 
@@ -221,6 +233,22 @@ export const GeneralSettings = () => {
                     invoke('set_toggle_shortcut', { shortcut });
                 }} />
             </ItemContent>
+        </Item>
+
+        <Item variant="muted">
+            <ItemContent>
+                <ItemTitle>
+                    <HugeiconsIcon icon={InformationSquareIcon} size="1em" /> {t('showNotices', 'Show the notices again')}
+                </ItemTitle>
+                <ItemDescription>
+                    {t('showNoticesDescription', 'Notices for the minimize and close buttons in the top bar.')}
+                </ItemDescription>
+            </ItemContent>
+            <ItemActions>
+                <Button variant="outline" size="sm" onClick={showNoticesAgain}>
+                    {t('showNoticesAction', 'Show again')}
+                </Button>
+            </ItemActions>
         </Item>
     </div>;
 }

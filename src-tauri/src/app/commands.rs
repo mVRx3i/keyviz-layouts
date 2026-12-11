@@ -1,6 +1,6 @@
 use std::sync::Mutex;
 
-use tauri::{Manager, PhysicalPosition, PhysicalSize};
+use tauri::{Emitter, Manager, PhysicalPosition, PhysicalSize};
 use tauri_plugin_store::StoreExt;
 
 use crate::app::state::{detect_system_keyboard_layout, AppState, SUPPORTED_KEYBOARD_LAYOUTS};
@@ -8,6 +8,91 @@ use crate::app::state::{detect_system_keyboard_layout, AppState, SUPPORTED_KEYBO
 #[tauri::command]
 pub fn log(message: String) {
     println!("[LOG] {}", message);
+}
+
+/// Saves the pending settings and then closes the whole app. The close button,
+/// Alt+F4 and the tray quit item all go through here, so no change is lost.
+pub fn quit(app: &tauri::AppHandle) {
+    if let Ok(store) = app.store("store.json") {
+        let _ = store.save();
+    }
+    app.exit(0);
+}
+
+/// Hides the settings window and keeps the app running in the tray.
+#[tauri::command]
+pub fn hide_settings_window(app: tauri::AppHandle) {
+    if let Some(window) = app.get_webview_window("settings") {
+        let _ = window.hide();
+    }
+    let _ = app.emit_to("main", "settings-window", false);
+}
+
+#[tauri::command]
+pub fn quit_app(app: tauri::AppHandle) {
+    quit(&app);
+}
+
+#[derive(serde::Serialize)]
+pub struct NoticePreferences {
+    pub hide_minimize_notice: bool,
+    pub hide_quit_notice: bool,
+}
+
+fn notice_key(notice: &str) -> Result<&'static str, String> {
+    match notice {
+        "minimize" => Ok("hide_minimize_notice"),
+        "quit" => Ok("hide_quit_notice"),
+        _ => Err(format!("Unknown notice: {notice}")),
+    }
+}
+
+#[tauri::command]
+pub fn get_notice_preferences(app: tauri::AppHandle) -> Result<NoticePreferences, String> {
+    let store = app
+        .store("store.json")
+        .map_err(|error| format!("Failed to load settings store: {error}"))?;
+    let flag = |key: &str| {
+        store
+            .get(key)
+            .and_then(|value| value.as_bool())
+            .unwrap_or(false)
+    };
+
+    Ok(NoticePreferences {
+        hide_minimize_notice: flag("hide_minimize_notice"),
+        hide_quit_notice: flag("hide_quit_notice"),
+    })
+}
+
+/// Saves a "do not show again" flag right away, so the preference is kept even
+/// when the app exits immediately after.
+#[tauri::command]
+pub fn set_notice_preference(
+    app: tauri::AppHandle,
+    notice: String,
+    hidden: bool,
+) -> Result<(), String> {
+    let key = notice_key(&notice)?;
+    let store = app
+        .store("store.json")
+        .map_err(|error| format!("Failed to load settings store: {error}"))?;
+    store.set(key, hidden);
+    store
+        .save()
+        .map_err(|error| format!("Failed to save the notice preference: {error}"))
+}
+
+#[tauri::command]
+pub fn reset_notice_preferences(app: tauri::AppHandle) -> Result<(), String> {
+    let store = app
+        .store("store.json")
+        .map_err(|error| format!("Failed to load settings store: {error}"))?;
+    store.set("hide_minimize_notice", false);
+    store.set("hide_quit_notice", false);
+    store
+        .save()
+        .map_err(|error| format!("Failed to save the notice preferences: {error}"))
 }
 
 #[tauri::command]
