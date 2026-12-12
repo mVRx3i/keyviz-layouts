@@ -30,6 +30,16 @@ export function ThemeProvider({
     () => (localStorage.getItem(storageKey) as Theme) || defaultTheme
   )
 
+  // The style import writes the saved theme and asks the provider to apply it
+  // without a reload.
+  useEffect(() => {
+    const onThemeChange = () => {
+      setTheme((localStorage.getItem(storageKey) as Theme) || defaultTheme)
+    }
+    window.addEventListener("keyviz:set-theme", onThemeChange)
+    return () => window.removeEventListener("keyviz:set-theme", onThemeChange)
+  }, [storageKey, defaultTheme])
+
   useEffect(() => {
     const root = window.document.documentElement
 

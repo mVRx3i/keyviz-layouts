@@ -65,6 +65,19 @@ interface KeyEventActions {
 
 export type KeyEventStore = KeyEventState & KeyEventActions;
 
+// Defaults of the personalization that travels with the style export. The
+// reset button and the export fallback use them so both stay the same.
+export const DEFAULT_KEY_EVENT_SETTINGS = {
+    dragThreshold: 20,
+    filter: "none" as const,
+    allowedKeys: [RawKey.ControlLeft, RawKey.MetaLeft, RawKey.Alt],
+    showEventHistory: false,
+    maxHistory: 5,
+    keepKeys: false,
+    showMouseEvents: true,
+    lingerDurationMs: 5_000,
+};
+
 const createKeyEventStore = createSyncedStore<KeyEventStore>(
     KEY_EVENT_STORE,
     (set, get) => ({
@@ -72,18 +85,8 @@ const createKeyEventStore = createSyncedStore<KeyEventStore>(
         pressedMouseButton: null,
         mouse: { x: 0, y: 0, wheel: 0, dragging: false },
         groups: <KeyGroup[]>[],
-        dragThreshold: 50,
-        filter: "modifiers",
-        allowedKeys: [
-            RawKey.ControlLeft,
-            RawKey.MetaLeft,
-            RawKey.Alt
-        ],
-        showEventHistory: false,
-        maxHistory: 5,
-        keepKeys: false,
-        showMouseEvents: true,
-        lingerDurationMs: 5_000,
+        ...DEFAULT_KEY_EVENT_SETTINGS,
+        allowedKeys: [...DEFAULT_KEY_EVENT_SETTINGS.allowedKeys],
         toggleShortcut: [RawKey.ShiftLeft, RawKey.F10],
 
         setDragThreshold(value: number) {
