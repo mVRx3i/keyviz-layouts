@@ -202,6 +202,7 @@
   "refreshDisplays": "Actualiser les écrans",
   "reset": "Réinitialiser",
   "resetStyle": "Rétablir les valeurs par défaut",
+  "resetStyleDescription": "La réinitialisation revient aux valeurs par défaut des touches, de la souris, de l'écran et de l'interface. L'export enregistre aussi ces valeurs, y compris la configuration de l'interface.",
   "reviewTheSourceCodeOnGithubSponsorStar": "Consultez le code source sur GitHub, faites un don, ajoutez une étoile au projet ou contribuez à son développement.",
   "row": "Ligne",
   "screen": "Écran",

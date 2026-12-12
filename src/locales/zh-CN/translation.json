@@ -202,6 +202,7 @@
   "refreshDisplays": "刷新屏幕",
   "reset": "重置",
   "resetStyle": "恢复默认值",
+  "resetStyleDescription": "重置会恢复按键、鼠标、屏幕与界面的默认值。导出也会保存这些值，包括界面设置。",
   "reviewTheSourceCodeOnGithubSponsorStar": "在 GitHub 查看源码、赞助、点星，或参与项目开发。",
   "row": "行",
   "screen": "屏幕",

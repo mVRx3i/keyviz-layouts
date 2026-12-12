@@ -202,6 +202,7 @@
   "refreshDisplays": "Actualizar monitores",
   "reset": "Restablecer",
   "resetStyle": "Restablecer valores predeterminados",
+  "resetStyleDescription": "Restablecer vuelve a los valores predeterminados de teclas, ratón, pantalla e interfaz. La exportación también guarda estos valores, incluida la configuración de la interfaz.",
   "reviewTheSourceCodeOnGithubSponsorStar": "Consulta el código fuente en GitHub, patrocina, dale una estrella al proyecto o contribuye a su desarrollo.",
   "row": "Fila",
   "screen": "Pantalla",

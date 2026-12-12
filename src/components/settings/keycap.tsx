@@ -11,6 +11,7 @@ import { Switch } from "@/components/ui/switch";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { KeyEventState, useKeyEvent } from "@/stores/key_event";
 import { KeyStyleState, useKeyStyle, type GradientLayer, type GradientSettings } from "@/stores/key_style";
+import { useUiStore } from "@/stores/ui";
 import { cn } from "@/lib/utils";
 import { Fragment } from "react";
 import { AlignHorizontalCenterIcon, AlignLeftIcon, AlignRightIcon, Download01Icon, FilterHorizontalIcon, FilterIcon, Refresh01Icon, Upload01Icon } from "@hugeicons/core-free-icons";
@@ -20,6 +21,24 @@ import { SettingsSection } from "../ui/settings-section";
 import { CustomFilter } from "../custom-filter";
 import { FontPicker } from "./font-picker";
 import { useTranslation } from 'react-i18next'
+
+// Preset description: a full row below the buttons when there is room,
+// and the compact info icon next to Export when the texts are compact.
+const PresetResetDescription = ({ inline = false }: { inline?: boolean }) => {
+    const { t } = useTranslation();
+    const compactDescriptions = useUiStore(state => state.compactDescriptions);
+
+    return (
+        <ItemDescription
+            className={cn(
+                inline && "[&>p]:hidden",
+                inline && !compactDescriptions && "@min-[552px]:hidden",
+            )}
+        >
+            {t('resetStyleDescription', 'Reset goes back to the default values of keys, mouse, screen and interface. Export saves these values too, including the interface settings.')}
+        </ItemDescription>
+    );
+};
 
 export const KeycapSettings = () => {
     const { t } = useTranslation()
@@ -54,6 +73,7 @@ export const KeycapSettings = () => {
 
     const showIconGap = layout.showIcon && text.variant !== "icon";
     const showEventHistory = useKeyEvent(state => state.showEventHistory);
+    const compactDescriptions = useUiStore(state => state.compactDescriptions);
 
     // Plate growth and key gap are stored in em so they follow the text size.
     // The sliders show pixels, which is what the rest of the layout uses.
@@ -137,8 +157,8 @@ export const KeycapSettings = () => {
         setAppearance({ style: value as KeyStyleState["appearance"]["style"] });
     }
 
-    const handleReset = () => {
-        resetStyle();
+    const handleReset = async () => {
+        await resetStyle();
         toast.success(t('styleReset', 'Style reset to defaults.'));
     }
 
@@ -219,15 +239,21 @@ export const KeycapSettings = () => {
 
                 <div className="flex-1" aria-hidden="true" />
 
-                <div className="flex basis-full gap-2 @min-[552px]:basis-auto">
+                <div className="flex basis-full items-center gap-2 @min-[552px]:basis-auto">
                     <Button variant="outline" size="sm" onClick={importStyle}>
                         <HugeiconsIcon icon={Download01Icon} className="mr-2" /> {t('import', 'Import')}
                     </Button>
                     <Button variant="outline" size="sm" onClick={exportStyle}>
                         <HugeiconsIcon icon={Upload01Icon} className="mr-2" /> {t('export', 'Export')}
                     </Button>
+                    <PresetResetDescription inline />
                 </div>
             </ItemActions>
+            {!compactDescriptions && (
+                <div className="hidden basis-full @min-[552px]:block">
+                    <PresetResetDescription />
+                </div>
+            )}
         </Item>
         </SettingsSection>
 

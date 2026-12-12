@@ -202,6 +202,7 @@
   "refreshDisplays": "Refresh displays",
   "reset": "Reset",
   "resetStyle": "Reset to defaults",
+  "resetStyleDescription": "Reset goes back to the default values of keys, mouse, screen and interface. Export saves these values too, including the interface settings.",
   "reviewTheSourceCodeOnGithubSponsorStar": "Review the source code on GitHub, sponsor, star the project, or contribute to its development.",
   "row": "Row",
   "screen": "Screen",

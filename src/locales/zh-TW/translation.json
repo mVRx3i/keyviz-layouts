@@ -202,6 +202,7 @@
   "refreshDisplays": "重新整理螢幕",
   "reset": "重設",
   "resetStyle": "恢復預設值",
+  "resetStyleDescription": "重設會恢復按鍵、滑鼠、螢幕與介面的預設值。匯出也會儲存這些值，包括介面設定。",
   "reviewTheSourceCodeOnGithubSponsorStar": "在 GitHub 檢視原始碼、贊助、按星，或參與項目開發。",
   "row": "列",
   "screen": "螢幕",
