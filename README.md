@@ -1,162 +1,137 @@
-# [Keyviz Layouts](https://github.com/mVRx3i/keyviz-layouts)
+# Keyviz Layouts
 
 <div>
-   <img src="https://img.shields.io/github/v/release/mVRx3i/keyviz-layouts?style=flat-square" alt="Fork Releases">
+   <img src="https://img.shields.io/github/v/release/mVRx3i/keyviz-layouts?style=flat-square" alt="Release">
    <img src="https://img.shields.io/github/downloads/mVRx3i/keyviz-layouts/total?style=flat-square" alt="Downloads">
    <img src="https://img.shields.io/github/license/mVRx3i/keyviz-layouts?style=flat-square" alt="License">
-   <img src="https://img.shields.io/badge/platform-Windows-lightgrey?style=flat-square" alt="Platform Support">
+   <img src="https://img.shields.io/badge/platform-Windows-lightgrey?style=flat-square" alt="Platform">
 </div>
 
-Keyviz is a **free and open-source** tool that visualizes your keypresses and mouse actions in real-time. Let your audience know what handy shortcuts you're pressing during tutorials, presentations, collaborations, or whenever you need.
+Keyviz shows your key presses and mouse actions on screen while you type. Use it for tutorials, presentations and recordings, so the viewer sees every shortcut you use.
 
-> **Unofficial Windows fork:** This repository is a fork of [mulaRahul/keyviz](https://github.com/mulaRahul/keyviz), based on upstream `v2.1.2` (commit `77024da`). It is maintained and tested on Windows only. For the original project, see [mulaRahul/keyviz](https://github.com/mulaRahul/keyviz).
+<p>
+   <img src="previews/overlay-basic.webp" width="130" alt="Keycaps with icons, text and a press count">
+   <img src="previews/overlay-combo.webp" width="256" alt="A combination of two modifier keys and a mouse button">
+   <img src="previews/mouse.webp" width="211" alt="A drag key, the cursor ring and a mouse button icon">
+</p>
 
-### What this fork adds
+> **Unofficial Windows fork.** This repository is a fork of [mulaRahul/keyviz](https://github.com/mulaRahul/keyviz), based on upstream `v2.1.2` (commit `77024da`). It is maintained and tested on Windows only. For the original project, see [mulaRahul/keyviz](https://github.com/mulaRahul/keyviz).
 
-- Automatic keyboard-layout detection, with manual overrides for **US QWERTY**, **Spanish QWERTY**, and **French AZERTY**.
-- Correct labels based on physical key position, independent of the interface language.
-- AltGr combinations treated as a single key event.
-- A searchable font picker that uses the fonts installed on your computer.
-- Separate **Bold Text** and **Bold Icons** options, plus an adjustable icon stroke width.
-- The same typography in the live overlay, press-count badge, and Custom Filter preview.
-- Compatibility with existing settings and exported keycap styles.
+## What this fork adds
 
-## ⌨️ Keypress & 🖱️ Mouse Actions
-Along with normal keys, you can also visualize mouse actions like <kbd>Cmd</kbd> + <kbd>Click</kbd>, <kbd>Alt</kbd> + <kbd>Drag</kbd>, etc.
+**Keyboard layouts**
 
-<img src="previews/visualization.png" alt="Keystroke Visualization" width="450">
+- Labels follow the physical key you press. **US QWERTY**, **Spanish QWERTY** and **French AZERTY** are supported.
+- The layout is detected from Windows at startup. You can also pick one by hand, or press **Detect** to read it again.
+- **AltGr** shows as one key, not as Ctrl plus Alt.
 
-Display mouse clicks and scroll wheel movements alongside your cursor.
+**Settings window**
 
-<img src="previews/mouse-indicator.gif" alt="Mouse Indicator" width="450">
+- Five sections: **Application**, **Screen**, **Keys**, **Mouse** and **About**.
+- Its own title bar, a collapsible sidebar and collapsible sections.
+- Custom accent colors, compact descriptions, and a dark theme by default.
 
-</br>
+**Keycaps**
 
-## ⚙️ Full Customization
-Don't settle for defaults. Every aspect of the visualization is under your control:
-- **Styling:** Change colors (modifier vs. regular keys), size, layout, border, and background.
-- **Filtering:** Control which keys are shown using hotkey or custom filters.
-- **History:** Keep a visual trail of your recent inputs.
-- **Position:** Move the visualization to any part of your screen.
-- **Animations:** Customize how inputs appear and disappear with preset entry and exit animations.
+- **Font picker**: search the fonts installed on your computer.
+- **Text size**, **icon size**, **letter spacing**, **bold text** and **bold icons** with an icon stroke width.
+- **Four profiles**: Minimal, Laptop, Low Profile and PBT, with an adjustable lower plate.
+- **Fit to content**: the keycap grows with the label.
+- **Gradients**: start color, end color and angle, per key family.
+- Press count badge, secondary character on <kbd>Shift</kbd> and text capitalisation.
 
-</br>
+**Screen and mouse**
 
-<img src="previews/settings.png" alt="Settings Panel" width="600">
+- Pick the display that shows the overlay, with a hint when Windows is not in Extend mode.
+- Cursor highlight, button indicator and drag, set up in their own section.
 
-</br>
+**Fixes**
 
-## ⌨️ Keyboard Layouts
+- Keys no longer stay stuck after <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Del</kbd> or <kbd>Win</kbd>+<kbd>L</kbd>. Windows sends these keys to the secure desktop, so the release event never arrives; a small watchdog asks Windows for the real state and clears the key.
+- Held combinations keep their order, and a repeated key press no longer breaks a shortcut such as <kbd>Shift</kbd>+<kbd>F10</kbd>.
 
-Keyviz labels each key by its **physical position**, so the symbol shown on screen matches the key you actually pressed. Three layouts are supported:
+**Other**
 
-- **US QWERTY**
-- **Spanish QWERTY**
-- **French AZERTY**
+- Five interface languages: English, Spanish, French, Simplified Chinese and Traditional Chinese.
+- Calendar versions (`YY.M.D`) and an update check against this fork's releases.
+- The Pro and Discord promos of the original project are removed.
 
-The interface language and the keyboard layout are independent. You can use Keyviz in Spanish while typing on a US keyboard, or the other way around.
+## Settings
 
-### Automatic detection
+<p>
+   <img src="previews/settings-application.webp" width="420" alt="Application settings, with the keyboard layout menu open">
+   <img src="previews/settings-keys.webp" width="420" alt="Key settings, with the sidebar collapsed">
+</p>
 
-Keyviz reads the active keyboard layout from Windows when it starts (`GetKeyboardLayout`) and maps it to one of the supported layouts:
+### Application
 
-| Windows language ID | Layout |
-| --- | --- |
-| `0x0409` | US QWERTY |
-| `0x040A`, `0x0C0A` | Spanish QWERTY |
-| `0x040C` | French AZERTY |
+- **Interface language**: English, Spanish, French, Simplified Chinese or Traditional Chinese.
+- **Keyboard layout**: detected from Windows, or chosen by hand. **Detect** reads it again.
+- **Interface appearance**: Light, Dark or System.
+- **Advanced colors**: change the two accent colors used by the window.
+- **Compact descriptions**: shorter help texts.
+- **Show the notices again**: brings back the startup notices you dismissed.
 
-The detected layout is saved to `store.json`, so it is remembered on the next launch. If Windows reports an unknown layout, Keyviz falls back to **US QWERTY**.
+### Screen
 
-On Windows, <kbd>AltGr</kbd> is reported as a synthetic left <kbd>Ctrl</kbd> press followed by <kbd>AltGr</kbd>. Keyviz collapses that pair into a single <kbd>AltGr</kbd> key, so combinations such as <kbd>AltGr</kbd> + <kbd>E</kbd> are displayed correctly instead of showing an extra Ctrl.
+- **Display**: which monitor shows the overlay.
+- **Position**: alignment and margin from the screen edge.
+- **Permanence**: how long a key stays on screen, how many groups stay visible, and an option to keep keys until a new press replaces them.
+- **Animation**: fade, zoom, float or slide, with its duration.
 
-### Manual override
+### Keys
 
-Open **Settings → General → Keyboard Layout** and choose another layout from the dropdown. Your choice is saved immediately and takes priority over automatic detection on future launches. Use the **Detect** button to ask Windows for the current layout again and replace the manual choice.
+- **Input**: show all keys, only modifiers, or a custom list.
+- **Preset**: Minimal, Laptop, Low Profile or PBT, with import, export and reset of the whole style.
+- **Content**: alignment, overall size, variant (icon, text or short text), text capitalisation, font, text size, bold text, letter spacing and press count.
+- **Colors**, **Border** and **Background**: color, gradients, thickness and transparency.
 
-</br>
+### Mouse
 
-## 🔤 Keycap Typography
+- **Cursor highlight**: ring on click, or a permanent ring, with size and color.
+- **Button indicator**: button and scroll icons next to the cursor.
+- **Drag**: how a drag is shown.
 
-Open **Settings → Keycap → Text** to customize how keycap labels look.
+### About
 
-### Font
+- Version, update check, source code link and license.
 
-The **Font** picker is searchable and lists the fonts **installed on your computer**, not a fixed built-in list. The list is read from Windows at runtime through GDI (`EnumFontFamiliesExW`), so a font you install later appears without updating Keyviz. Type in the search box to filter by name, or clear it to return to the default **Inter Variable**.
+## Installation
 
-The font applies to **text only**: letters, numbers, symbols, and the press-count badge. SVG icons keep their own shape. Decorative or very wide fonts can overflow a keycap; if that happens, reduce the text size in the same section.
+Download the latest installer from the **[releases page](https://github.com/mVRx3i/keyviz-layouts/releases/latest)**.
 
-### Bold Text and Bold Icons
+The MSI installer is **not signed**, so Windows SmartScreen may show *"Windows protected your PC"*. Click **More info → Run anyway** to continue.
 
-Two independent switches control weight:
+## Versions and updates
 
-- **Bold Text** makes labels and symbols heavier.
-- **Bold Icons** thickens SVG icons. When enabled, an **Icon Stroke Width** slider appears with a range of `1.5–3.0` (default `2.25`).
+Releases use calendar versions in `YY.M.D` format. For example, `26.12.12` means **12 December 2026**.
 
-The same typography is used in the live overlay, the press-count badge, and the **Custom Filter** keyboard preview, so the settings match what viewers see.
+The app checks this fork's latest release once per version at startup. You can also check by hand in **Settings → About**; the button opens the release page.
 
-### Persistence and export
+## Build from source
 
-Typography settings are saved with the rest of the keycap style. Exporting a style includes the font and bold options; importing an older style fills any missing fields with their defaults. The selected keyboard layout is intentionally **not** part of exported styles.
+You need [Node.js](https://nodejs.org/), [Rust](https://www.rust-lang.org/tools/install) and the [Tauri](https://v2.tauri.app/start/prerequisites/) prerequisites for Windows.
 
-</br>
+```bash
+git clone https://github.com/mVRx3i/keyviz-layouts.git
+cd keyviz-layouts
+npm install
+npm run tauri build -- --bundles msi
+```
 
-## 📥 Installation
+The installer is written to `src-tauri/target/release/bundle/msi/`.
 
-Download the latest installer from the **[GitHub Releases](https://github.com/mVRx3i/keyviz-layouts/releases/latest)** page.
-
-The installer is currently **unsigned**, so Windows SmartScreen may show a warning such as *"Windows protected your PC"*. To continue, click **More info → Run anyway**.
-
-</br>
-
-## 🔄 Versions and Updates
-
-Fork releases use calendar versions in `YY.M.D` format. For example, `26.12.3` means **3 December 2026**.
-
-Keyviz checks the latest fork release once per installed version when it starts, and you can also check manually from **Settings → About**. The update button opens the latest release page.
-
-</br>
-
-## 🛠️ Build Instructions
-
-If you want to build the latest features from source, ensure you have [Node.js](https://nodejs.org/), [Rust](https://www.rust-lang.org/tools/install), and [Tauri](https://v2.tauri.app/start) set up.
-
-1.  **Clone the repository:**
-    ```bash
-    git clone https://github.com/mVRx3i/keyviz-layouts.git
-    cd keyviz-layouts
-    ```
-
-2.  **Install dependencies:**
-    ```bash
-    npm install
-    ```
-
-3.  **Build the Windows installer:**
-    ```bash
-    npm run tauri build -- --bundles msi
-    ```
-
-<br/>
-
-## 📄 License
+## License
 
 This fork is distributed under the **GNU General Public License v3.0**. See [LICENSE](LICENSE) for the full text.
 
-It is based on upstream Keyviz `v2.1.2` (commit `77024da`). Modifications © 2026 mVRx3i. The original copyright and license notices are preserved.
+It is based on upstream Keyviz `v2.1.2` (commit `77024da`) by **Rahul Mula**. Modifications © 2026 mVRx3i. The original copyright and license notices are preserved.
 
-<br/>
+## The original project
 
-## 💖 Support the Original Project
-
-These links belong to the original Keyviz project:
-
-*   **Star the upstream repo:** [mulaRahul/keyviz](https://github.com/mulaRahul/keyviz)
-*   **GitHub Sponsors:** [Sponsor @mularahul](https://github.com/sponsors/mulaRahul)
-*   **Keyviz Pro:** [keyviz.org/pro](https://keyviz.org/pro)
-
-</br>
+- Original repository: [mulaRahul/keyviz](https://github.com/mulaRahul/keyviz)
+- GitHub Sponsors: [Sponsor @mularahul](https://github.com/sponsors/mularahul)
 
 ---
 
-  Built with 🦀 and ❤️ using <a href="https://v2.tauri.app/">Tauri</a>.
+Built with 🦀 and ❤️ using <a href="https://v2.tauri.app/">Tauri</a>.
