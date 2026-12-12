@@ -405,7 +405,6 @@ const createKeyEventStore = createSyncedStore<KeyEventStore>(
             set({ mouse });
         },
         tick() {
-            // todo: remove pressed keys with unsually long linger duration
             const state = get();
             const now = Date.now();
             let notify = false;
