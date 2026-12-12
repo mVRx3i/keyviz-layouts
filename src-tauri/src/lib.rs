@@ -21,7 +21,7 @@ use tauri_plugin_store::StoreExt;
 
 // Sizes are in logical pixels, the unit the window builder takes.
 const SETTINGS_DEFAULT_SIZE: (f64, f64) = (800.0, 640.0);
-const SETTINGS_MIN_SIZE: (f64, f64) = (640.0, 480.0);
+const SETTINGS_MIN_SIZE: (f64, f64) = (650.0, 480.0);
 const SETTINGS_MAX_SIZE: (f64, f64) = (1000.0, 800.0);
 
 fn clamp_to_settings_limits(value: f64, min: f64, max: f64) -> f64 {
