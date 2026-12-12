@@ -10,9 +10,9 @@
 Keyviz shows your key presses and mouse actions on screen while you type. Use it for tutorials, presentations and recordings, so the viewer sees every shortcut you use.
 
 <p>
-   <img src="previews/overlay-basic.webp" width="130" alt="Keycaps with icons, text and a press count">
-   <img src="previews/overlay-combo.webp" width="256" alt="A combination of two modifier keys and a mouse button">
-   <img src="previews/mouse.webp" width="211" alt="A drag key, the cursor ring and a mouse button icon">
+   <img src="previews/overlay-basic.webp" alt="Keycaps with icons, text and a press count">
+   <img src="previews/overlay-combo.webp" alt="A combination of two modifier keys and a mouse button">
+   <img src="previews/mouse.webp" alt="A drag key, the cursor ring and a mouse button icon">
 </p>
 
 > **Unofficial Windows fork.** This repository is a fork of [mulaRahul/keyviz](https://github.com/mulaRahul/keyviz), based on upstream `v2.1.2` (commit `77024da`). It is maintained and tested on Windows only. For the original project, see [mulaRahul/keyviz](https://github.com/mulaRahul/keyviz).
