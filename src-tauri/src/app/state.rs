@@ -1,3 +1,5 @@
+use std::collections::HashMap;
+
 use serde::Deserialize;
 use tauri::{image::Image, include_image, menu::MenuItem, Emitter, Wry};
 use tauri_plugin_store::StoreExt;
@@ -16,6 +18,9 @@ pub struct TrayMenuItems {
 pub struct AppState {
     pub listening: bool,
     pub pressed_keys: Vec<String>,
+    /// Windows virtual-key code of every key in `pressed_keys`, so the
+    /// watchdog can ask the system whether the key is still held down.
+    pub pressed_key_codes: HashMap<String, i32>,
     pub toggle_shortcut: Vec<String>,
     pub locale: String,
     pub keyboard_layout: String,
@@ -83,6 +88,7 @@ impl AppState {
         Self {
             listening: true,
             pressed_keys: vec![],
+            pressed_key_codes: HashMap::new(),
             toggle_shortcut,
             locale,
             keyboard_layout,

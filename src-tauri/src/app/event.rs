@@ -1,6 +1,6 @@
 use std::{sync::Mutex, thread};
 
-use rdev::{listen, Button, EventType};
+use rdev::{listen, Button, EventType, Key};
 use serde::Serialize;
 use tauri::{menu::MenuItem, AppHandle, Emitter, Manager, Wry};
 
@@ -37,7 +37,74 @@ pub fn map_mouse_button(button: Button) -> MouseButton {
     }
 }
 
+/// Windows virtual-key code of a key, used to ask the system whether the key
+/// is still held down.
+#[cfg(target_os = "windows")]
+fn key_code(key: Key) -> Option<i32> {
+    rdev::win_code_from_key(key)
+        .filter(|code| *code != 0)
+        .map(|code| code as i32)
+}
+
+/// `true` when Windows still reports this key as held down.
+#[cfg(target_os = "windows")]
+fn key_is_down(code: i32) -> bool {
+    let state = unsafe { winapi::um::winuser::GetAsyncKeyState(code) };
+    (state as u16 & 0x8000) != 0
+}
+
+/// Releases keys that Windows no longer sees as held down.
+///
+/// Ctrl+Alt+Del and Win+L switch to a secure desktop, where the global hook
+/// gets no events. The key-up of those keys is lost, so the overlay keeps them
+/// in the combination and adds every new key to it. This checks the real state
+/// of each held key and emits the missing key-up.
+#[cfg(target_os = "windows")]
+fn start_stuck_key_watchdog(app_handle: AppHandle) {
+    thread::spawn(move || loop {
+        thread::sleep(std::time::Duration::from_millis(200));
+
+        let state = app_handle.state::<Mutex<AppState>>();
+        let (listening, released) = {
+            let mut app_state = state.lock().unwrap();
+            if app_state.pressed_keys.is_empty() {
+                continue;
+            }
+
+            let released: Vec<String> = app_state
+                .pressed_keys
+                .iter()
+                .filter(|name| match app_state.pressed_key_codes.get(*name) {
+                    Some(code) => !key_is_down(*code),
+                    None => false,
+                })
+                .cloned()
+                .collect();
+            if released.is_empty() {
+                continue;
+            }
+
+            let listening = app_state.listening;
+            app_state.pressed_keys.retain(|name| !released.contains(name));
+            for name in &released {
+                app_state.pressed_key_codes.remove(name);
+            }
+            (listening, released)
+        };
+
+        if !listening {
+            continue;
+        }
+        for name in released {
+            let _ = app_handle.emit("input-event", InputEvent::KeyEvent { pressed: false, name });
+        }
+    });
+}
+
 pub fn start_listener(app_handle: AppHandle, toggle_menu_item: MenuItem<Wry>) {
+    #[cfg(target_os = "windows")]
+    start_stuck_key_watchdog(app_handle.clone());
+
     thread::spawn(move || {
         println!("Starting global input listener...");
 
@@ -56,6 +123,14 @@ pub fn start_listener(app_handle: AppHandle, toggle_menu_item: MenuItem<Wry>) {
                 // if key is already marked as pressed, ignore repeat
                 if app_state.pressed_keys.contains(&key_name) {
                     return;
+                }
+                // remember the key code to check later if Windows still sees
+                // it held down
+                #[cfg(target_os = "windows")]
+                {
+                    if let Some(code) = key_code(key) {
+                        app_state.pressed_key_codes.insert(key_name.clone(), code);
+                    }
                 }
                 // record key as pressed
                 app_state.pressed_keys.push(key_name);
@@ -86,6 +161,8 @@ pub fn start_listener(app_handle: AppHandle, toggle_menu_item: MenuItem<Wry>) {
                 }
                 // remove key from pressed keys
                 app_state.pressed_keys.retain(|k| k != &key_name);
+                #[cfg(target_os = "windows")]
+                app_state.pressed_key_codes.remove(&key_name);
             }
 
             // emit event if listening
