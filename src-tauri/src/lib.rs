@@ -5,7 +5,7 @@ use tauri::{
     include_image,
     menu::{Menu, MenuItem},
     tray::TrayIconBuilder,
-    Emitter, Manager, WebviewWindowBuilder,
+    Manager, WebviewWindowBuilder,
 };
 
 mod app;
@@ -17,6 +17,42 @@ use app::commands::{
 use app::event::start_listener;
 use app::state::{tray_labels, AppState, TrayMenuItems};
 use app::window::config_window;
+use tauri_plugin_store::StoreExt;
+
+// Sizes are in logical pixels, the unit the window builder takes.
+const SETTINGS_DEFAULT_SIZE: (f64, f64) = (800.0, 640.0);
+const SETTINGS_MIN_SIZE: (f64, f64) = (640.0, 480.0);
+const SETTINGS_MAX_SIZE: (f64, f64) = (1000.0, 800.0);
+
+fn clamp_to_settings_limits(value: f64, min: f64, max: f64) -> f64 {
+    if value.is_finite() {
+        value.clamp(min, max)
+    } else {
+        min
+    }
+}
+
+/// Reads the size the settings window had when the app last closed, so it opens
+/// the same way again. A missing or broken value falls back to the default.
+fn saved_settings_window_size(app: &tauri::AppHandle) -> (f64, f64) {
+    let Ok(store) = app.store("store.json") else {
+        return SETTINGS_DEFAULT_SIZE;
+    };
+    let Some(size) = store.get("settings_window_size") else {
+        return SETTINGS_DEFAULT_SIZE;
+    };
+    let dimension = |key: &str, fallback: f64, min: f64, max: f64| {
+        size.get(key)
+            .and_then(|value| value.as_f64())
+            .map(|value| clamp_to_settings_limits(value, min, max))
+            .unwrap_or(fallback)
+    };
+
+    (
+        dimension("width", SETTINGS_DEFAULT_SIZE.0, SETTINGS_MIN_SIZE.0, SETTINGS_MAX_SIZE.0),
+        dimension("height", SETTINGS_DEFAULT_SIZE.1, SETTINGS_MIN_SIZE.1, SETTINGS_MAX_SIZE.1),
+    )
+}
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -72,25 +108,24 @@ pub fn run() {
                         if let Some(window) = app.get_webview_window("settings") {
                             let _ = window.show();
                             let _ = window.set_focus();
-                            let _ = app.emit_to("main", "settings-window", true);
                             return;
                         }
                         let webview_url = tauri::WebviewUrl::App("index.html#/settings".into());
                         // The window draws its own bar: no native border, and the
                         // rounded corners come from CSS over a transparent window.
+                        // It also opens with the size it had when the app closed.
+                        let (width, height) = saved_settings_window_size(app);
                         WebviewWindowBuilder::new(app, "settings", webview_url.clone())
                             .title("Keyviz Layouts")
-                            .inner_size(800.0, 640.0)
-                            .min_inner_size(640.0, 480.0)
-                            .max_inner_size(1000.0, 800.0)
+                            .inner_size(width, height)
+                            .min_inner_size(SETTINGS_MIN_SIZE.0, SETTINGS_MIN_SIZE.1)
+                            .max_inner_size(SETTINGS_MAX_SIZE.0, SETTINGS_MAX_SIZE.1)
                             .maximizable(false)
                             .decorations(false)
                             .transparent(true)
                             .shadow(false)
                             .build()
                             .unwrap();
-
-                        app.emit_to("main", "settings-window", true).unwrap();
                     }
                     "quit" => quit(app),
                     _ => println!("um... what?"),
@@ -112,9 +147,6 @@ pub fn run() {
                 // closing the settings window closes the whole app, like the
                 // close button of its own bar
                 tauri::WindowEvent::CloseRequested { .. } => {
-                    let _ = window
-                        .app_handle()
-                        .emit_to("main", "settings-window", false);
                     quit(window.app_handle());
                 }
                 _ => {}

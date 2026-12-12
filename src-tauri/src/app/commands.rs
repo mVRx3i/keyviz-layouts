@@ -1,6 +1,6 @@
 use std::sync::Mutex;
 
-use tauri::{Emitter, Manager, PhysicalPosition, PhysicalSize};
+use tauri::{Manager, PhysicalPosition, PhysicalSize};
 use tauri_plugin_store::StoreExt;
 
 use crate::app::state::{detect_system_keyboard_layout, AppState, SUPPORTED_KEYBOARD_LAYOUTS};
@@ -10,9 +10,30 @@ pub fn log(message: String) {
     println!("[LOG] {}", message);
 }
 
+/// Saves the size of the settings window in logical pixels, the same unit the
+/// window builder uses when it opens the window again.
+pub fn save_settings_window_size(app: &tauri::AppHandle) {
+    let Some(window) = app.get_webview_window("settings") else {
+        return;
+    };
+    let Ok(size) = window.inner_size() else {
+        return;
+    };
+    let scale = window.scale_factor().unwrap_or(1.0);
+    let logical = size.to_logical::<f64>(scale);
+
+    if let Ok(store) = app.store("store.json") {
+        store.set(
+            "settings_window_size",
+            serde_json::json!({ "width": logical.width, "height": logical.height }),
+        );
+    }
+}
+
 /// Saves the pending settings and then closes the whole app. The close button,
 /// Alt+F4 and the tray quit item all go through here, so no change is lost.
 pub fn quit(app: &tauri::AppHandle) {
+    save_settings_window_size(app);
     if let Ok(store) = app.store("store.json") {
         let _ = store.save();
     }
@@ -25,7 +46,6 @@ pub fn hide_settings_window(app: tauri::AppHandle) {
     if let Some(window) = app.get_webview_window("settings") {
         let _ = window.hide();
     }
-    let _ = app.emit_to("main", "settings-window", false);
 }
 
 #[tauri::command]
