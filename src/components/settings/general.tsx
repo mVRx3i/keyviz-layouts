@@ -219,6 +219,22 @@ export const GeneralSettings = () => {
         </Item>
 
         <Item variant="muted">
+            <ItemContent>
+                <ItemTitle>
+                    <HugeiconsIcon icon={InformationSquareIcon} size="1em" /> {t('showNotices', 'Show the notices again')}
+                </ItemTitle>
+                <ItemDescription>
+                    {t('showNoticesDescription', 'Notices for the minimize and close buttons in the top bar.')}
+                </ItemDescription>
+            </ItemContent>
+            <ItemActions>
+                <Button variant="outline" size="sm" onClick={showNoticesAgain}>
+                    {t('showNoticesAction', 'Show again')}
+                </Button>
+            </ItemActions>
+        </Item>
+
+        <Item variant="muted">
             <ItemHeader className="flex-col items-start">
                 <ItemTitle>
                     <HugeiconsIcon icon={ToggleOnIcon} size="1em" /> {t('toggleShortcut', 'Toggle Shortcut')}
@@ -235,20 +251,5 @@ export const GeneralSettings = () => {
             </ItemContent>
         </Item>
 
-        <Item variant="muted">
-            <ItemContent>
-                <ItemTitle>
-                    <HugeiconsIcon icon={InformationSquareIcon} size="1em" /> {t('showNotices', 'Show the notices again')}
-                </ItemTitle>
-                <ItemDescription>
-                    {t('showNoticesDescription', 'Notices for the minimize and close buttons in the top bar.')}
-                </ItemDescription>
-            </ItemContent>
-            <ItemActions>
-                <Button variant="outline" size="sm" onClick={showNoticesAgain}>
-                    {t('showNoticesAction', 'Show again')}
-                </Button>
-            </ItemActions>
-        </Item>
     </div>;
 }

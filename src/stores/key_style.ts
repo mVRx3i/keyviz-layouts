@@ -97,6 +97,10 @@ export interface BorderSettings {
 export interface BackgroundSettings {
     enabled: boolean;
     color: string;
+    // Growth of the background box in em, added to its padding. Negative
+    // values shrink it; the box never gets less than zero padding.
+    expandX: number;
+    expandY: number;
 }
 
 export interface MouseSettings {
@@ -213,6 +217,8 @@ const defaultKeyStyleState: KeyStyleState = {
     background: {
         enabled: false,
         color: "#95f4b599",
+        expandX: 0,
+        expandY: 0,
     },
     mouse: {
         showClicks: false,

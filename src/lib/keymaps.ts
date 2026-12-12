@@ -337,6 +337,7 @@ export const keymaps: Record<string, DisplayData> = {
     KpReturn: {
         label: "Enter",
         glyph: "↩",
+        icon: ReturnIcon,
         category: "numpad",
     },
     KpDecimal: {

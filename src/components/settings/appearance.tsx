@@ -12,7 +12,7 @@ import { Toggle } from "@/components/ui/toggle";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { useKeyEvent } from "@/stores/key_event";
 import { KeyStyleState, useKeyStyle } from "@/stores/key_style";
-import { ArrowHorizontalIcon, ArrowVerticalIcon, ComputerIcon, KeyframesDoubleIcon, KeyframesDoubleRemoveIcon, LayerIcon, Link02Icon, ParagraphSpacingIcon, Refresh01Icon, TextAlignLeftIcon, Time03Icon, Unlink02Icon } from "@hugeicons/core-free-icons";
+import { ArrowHorizontalIcon, ArrowVerticalIcon, ComputerIcon, KeyframesDoubleIcon, KeyframesDoubleRemoveIcon, LayerIcon, Link02Icon, ParagraphSpacingIcon, PinIcon, Refresh01Icon, TextAlignLeftIcon, Time03Icon, Unlink02Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { availableMonitors, Monitor, primaryMonitor } from "@tauri-apps/api/window";
 import { useTranslation } from 'react-i18next'
@@ -29,6 +29,8 @@ export const AppearanceSettings = () => {
     const setShowEventHistory = useKeyEvent(state => state.setShowEventHistory);
     const maxHistory = useKeyEvent(state => state.maxHistory);
     const setMaxHistory = useKeyEvent(state => state.setMaxHistory);
+    const keepKeys = useKeyEvent(state => state.keepKeys);
+    const setKeepKeys = useKeyEvent(state => state.setKeepKeys);
 
     const [marginLinked, setMarginLinked] = useState(appearance.marginX === appearance.marginY);
     const [monitors, setMonitors] = useState<Monitor[]>([]);
@@ -193,6 +195,9 @@ export const AppearanceSettings = () => {
         <Item variant="muted">
             <ItemContent>
                 <ItemTitle>{t('direction', 'Direction')}</ItemTitle>
+                <ItemDescription>
+                    {t('directionDescription', 'Without history, Row sends keys out to the left and Column sends them up. With history, it sets where the older keys move.')}
+                </ItemDescription>
             </ItemContent>
             <ItemActions>
                 <ToggleGroup
@@ -218,26 +223,6 @@ export const AppearanceSettings = () => {
         <Item variant="muted">
             <ItemContent>
                 <ItemTitle>
-                    <HugeiconsIcon icon={Time03Icon} size="1em" /> {t('duration', 'Duration')}
-                </ItemTitle>
-                <ItemDescription className="max-w-84">
-                    {t('theDurationKeysStayOnScreenInSeconds', 'The duration keys stay on screen (in seconds)')}
-                </ItemDescription>
-            </ItemContent>
-            <ItemActions>
-                <NumberInput
-                    value={lingerDurationMs / 1000}
-                    onChange={(value) => setLingerDurationMs(value * 1000)}
-                    step={0.2}
-                    minValue={0}
-                    className="w-32 h-8"
-                />
-            </ItemActions>
-        </Item>
-
-        <Item variant="muted">
-            <ItemContent>
-                <ItemTitle>
                     <HugeiconsIcon icon={LayerIcon} size="1em" /> {t('history', 'History')}
                 </ItemTitle>
                 <ItemDescription>
@@ -252,6 +237,9 @@ export const AppearanceSettings = () => {
         <Item variant="muted" inert={!showEventHistory} className={showEventHistory ? "" : "pointer-events-none opacity-50"}>
             <ItemContent>
                 <ItemTitle>{t('maxCount', 'Max Count')}</ItemTitle>
+                <ItemDescription>
+                    {t('maxCountDescription', 'Number of previous keys kept in the history.')}
+                </ItemDescription>
             </ItemContent>
             <ItemActions className="max-w-20">
                 <NumberInput
@@ -261,6 +249,41 @@ export const AppearanceSettings = () => {
                     minValue={2}
                     maxValue={12}
                     isDisabled={!showEventHistory}
+                />
+            </ItemActions>
+        </Item>
+
+        <Item variant="muted">
+            <ItemContent>
+                <ItemTitle>
+                    <HugeiconsIcon icon={PinIcon} size="1em" /> {t('keepKeys', 'Keep keys')}
+                </ItemTitle>
+                <ItemDescription className="max-w-84">
+                    {t('keepKeysDescription', 'Keys stay on screen until a new press replaces them, or until the history reaches Max Count and the oldest keys leave.')}
+                </ItemDescription>
+            </ItemContent>
+            <ItemActions>
+                <Switch checked={keepKeys} onCheckedChange={setKeepKeys} />
+            </ItemActions>
+        </Item>
+
+        <Item variant="muted" inert={keepKeys} className={keepKeys ? "pointer-events-none opacity-50" : ""}>
+            <ItemContent>
+                <ItemTitle>
+                    <HugeiconsIcon icon={Time03Icon} size="1em" /> {t('duration', 'Duration')}
+                </ItemTitle>
+                <ItemDescription className="max-w-84">
+                    {t('theDurationKeysStayOnScreenInSeconds', 'The duration keys stay on screen (in seconds)')}
+                </ItemDescription>
+            </ItemContent>
+            <ItemActions>
+                <NumberInput
+                    value={lingerDurationMs / 1000}
+                    onChange={(value) => setLingerDurationMs(value * 1000)}
+                    step={0.2}
+                    minValue={0}
+                    className="w-32 h-8"
+                    isDisabled={keepKeys}
                 />
             </ItemActions>
         </Item>

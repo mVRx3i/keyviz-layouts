@@ -42,8 +42,9 @@ export const KeyOverlay = () => {
         alignItems: layout.autoSize ? "center" : undefined,
         columnGap: appearance.style === "minimal" ? text.size * 0.15 : text.size * layout.keyGap,
         ...(background.enabled && {
-            paddingInline: text.size * 0.4,
-            paddingBlock: appearance.style === "minimal" ? text.size * 0.25 : text.size * 0.4,
+            // The two background sliders only act with "Fit keycap to content".
+            paddingInline: text.size * Math.max(0, 0.4 + (layout.autoSize ? background.expandX ?? 0 : 0)),
+            paddingBlock: text.size * Math.max(0, (appearance.style === "minimal" ? 0.25 : 0.4) + (layout.autoSize ? background.expandY ?? 0 : 0)),
             background: background.color,
             borderRadius: border.radius * (text.size * 1.75),
         }),

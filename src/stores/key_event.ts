@@ -27,7 +27,6 @@ export interface KeyEventState {
         dragging: boolean;
     };
     // ───────────── visual state ─────────────
-    settingsOpen: boolean;
     groups: KeyGroup[];
     // ───────────── config ─────────────
     dragThreshold: number;
@@ -35,6 +34,7 @@ export interface KeyEventState {
     allowedKeys: string[];
     showEventHistory: boolean;
     maxHistory: number;
+    keepKeys: boolean;
     showMouseEvents: boolean;
     lingerDurationMs: number;
     toggleShortcut: string[];
@@ -47,6 +47,7 @@ interface KeyEventActions {
     setAllowedKeys(keys: KeyEventState["allowedKeys"]): void;
     setShowEventHistory(value: KeyEventState["showEventHistory"]): void;
     setMaxHistory(value: KeyEventState["maxHistory"]): void;
+    setKeepKeys(value: KeyEventState["keepKeys"]): void;
     setShowMouseEvents(value: KeyEventState["showMouseEvents"]): void;
     setLingerDurationMs(value: KeyEventState["lingerDurationMs"]): void;
     setToggleShortcut(value: KeyEventState["toggleShortcut"]): void;
@@ -71,8 +72,6 @@ const createKeyEventStore = createSyncedStore<KeyEventStore>(
         pressedMouseButton: null,
         mouse: { x: 0, y: 0, wheel: 0, dragging: false },
         groups: <KeyGroup[]>[],
-        listening: true,
-        settingsOpen: false,
         dragThreshold: 50,
         filter: "modifiers",
         allowedKeys: [
@@ -82,6 +81,7 @@ const createKeyEventStore = createSyncedStore<KeyEventStore>(
         ],
         showEventHistory: false,
         maxHistory: 5,
+        keepKeys: false,
         showMouseEvents: true,
         lingerDurationMs: 5_000,
         toggleShortcut: [RawKey.ShiftLeft, RawKey.F10],
@@ -103,6 +103,9 @@ const createKeyEventStore = createSyncedStore<KeyEventStore>(
         },
         setMaxHistory(value: number) {
             set({ maxHistory: value });
+        },
+        setKeepKeys(value: boolean) {
+            set({ keepKeys: value });
         },
         setLingerDurationMs(value: number) {
             set({ lingerDurationMs: value });
@@ -420,11 +423,10 @@ const createKeyEventStore = createSyncedStore<KeyEventStore>(
                 set({ mouse: { ...state.mouse, wheel: 0, lastScrollAt: undefined } });
             }
 
-            // don't remove keys while styling
-            if (state.settingsOpen) return;
-
             // remove keys that have exceeded linger duration
-            for (const group of state.groups) {
+            // when "keep keys" is on, the duration is ignored
+            const visibleGroups = state.keepKeys ? [] : state.groups;
+            for (const group of visibleGroups) {
                 const updatedKeys = group.keys.filter((key) => {
                     if (group.archivedAt === undefined && state.pressedKeys.includes(key.name)) {
                         return true;
@@ -451,7 +453,7 @@ const createKeyEventStore = createSyncedStore<KeyEventStore>(
         name: KEY_EVENT_STORE,
         storage: createJSONStorage(() => tauriStorage),
         partialize: (state) => {
-            const { pressedKeys, pressedMouseButton, mouse, groups, settingsOpen, ...persistedState } = state;
+            const { pressedKeys, pressedMouseButton, mouse, groups, ...persistedState } = state;
             return persistedState;
         },
     }),

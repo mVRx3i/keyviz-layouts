@@ -3,10 +3,10 @@ import { Button } from "@/components/ui/button";
 import { ColorInput } from "@/components/ui/color-picker";
 import { Drawer, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle, DrawerTrigger } from "@/components/ui/drawer";
 import { Item, ItemActions, ItemContent, ItemDescription, ItemGrid, ItemGroup, ItemTitle } from "@/components/ui/item";
-import { Label } from "@/components/ui/label";
 import { NumberInput } from "@/components/ui/number-input";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Slider } from "@/components/ui/slider";
+import { SliderValue } from "@/components/ui/slider-value";
 import { Switch } from "@/components/ui/switch";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { KeyEventState, useKeyEvent } from "@/stores/key_event";
@@ -115,7 +115,13 @@ export const KeycapSettings = () => {
                             onValueChange={(value) => setLayer({ angle: value[0] })}
                             className="w-40 h-8 mx-2"
                         />
-                        <Label className="w-[4ch] font-mono text-right">{layer.angle}°</Label>
+                        <SliderValue
+                            value={layer.angle}
+                            onChange={(angle) => setLayer({ angle })}
+                            min={0}
+                            max={360}
+                            suffix="°"
+                        />
                     </ItemActions>
                 </Item>
             </Fragment>;
@@ -318,7 +324,13 @@ export const KeycapSettings = () => {
                             onValueChange={(value) => setTextStyle({ textScale: value[0] })}
                             className="w-40 h-8 mx-2"
                         />
-                        <Label className="w-[4ch] font-mono text-right">{Math.round(text.textScale * 100)}%</Label>
+                        <SliderValue
+                            value={Math.round(text.textScale * 100)}
+                            onChange={(percent) => setTextStyle({ textScale: percent / 100 })}
+                            min={50}
+                            max={200}
+                            suffix="%"
+                        />
                     </ItemActions>
                 </Item>
                 <Item variant="muted">
@@ -347,7 +359,14 @@ export const KeycapSettings = () => {
                             onValueChange={(value) => setTextStyle({ letterSpacing: value[0] })}
                             className="w-40 h-8 mx-2"
                         />
-                        <Label className="w-[4ch] font-mono text-right">{text.letterSpacing.toFixed(2)}</Label>
+                        <SliderValue
+                            value={text.letterSpacing}
+                            onChange={(letterSpacing) => setTextStyle({ letterSpacing })}
+                            min={0}
+                            max={0.3}
+                            step={0.01}
+                            decimals={2}
+                        />
                     </ItemActions>
                 </Item>
                 <ItemGrid columns="container">
@@ -421,7 +440,13 @@ export const KeycapSettings = () => {
                                 onValueChange={(value) => setTextStyle({ iconScale: value[0] })}
                                 className="w-40 h-8 mx-2"
                             />
-                            <Label className="w-[4ch] font-mono text-right">{Math.round(text.iconScale * 100)}%</Label>
+                            <SliderValue
+                                value={Math.round(text.iconScale * 100)}
+                                onChange={(percent) => setTextStyle({ iconScale: percent / 100 })}
+                                min={50}
+                                max={200}
+                                suffix="%"
+                            />
                         </ItemActions>
                     </Item>
                 }
@@ -440,7 +465,14 @@ export const KeycapSettings = () => {
                                 onValueChange={(value) => setTextStyle({ iconStrokeWidth: value[0] })}
                                 className="w-40 h-8 mx-2"
                             />
-                            <Label className="w-[4ch] font-mono text-right">{text.iconStrokeWidth.toFixed(2)}</Label>
+                            <SliderValue
+                                value={text.iconStrokeWidth}
+                                onChange={(iconStrokeWidth) => setTextStyle({ iconStrokeWidth })}
+                                min={1.5}
+                                max={3}
+                                step={0.05}
+                                decimals={2}
+                            />
                         </ItemActions>
                     </Item>
                 }
@@ -502,7 +534,13 @@ export const KeycapSettings = () => {
                                             onValueChange={(value) => setLayoutStyle({ minWidth: value[0] })}
                                             className="w-40 h-8 mx-2"
                                         />
-                                        <Label className="w-[5ch] font-mono text-right">{layout.minWidth}px</Label>
+                                        <SliderValue
+                                            value={layout.minWidth}
+                                            onChange={(minWidth) => setLayoutStyle({ minWidth })}
+                                            min={0}
+                                            max={160}
+                                            suffix="px"
+                                        />
                                     </ItemActions>
                                 </Item>
                                 <Item variant="muted">
@@ -519,7 +557,13 @@ export const KeycapSettings = () => {
                                             onValueChange={(value) => setLayoutStyle({ paddingX: value[0] })}
                                             className="w-40 h-8 mx-2"
                                         />
-                                        <Label className="w-[5ch] font-mono text-right">{layout.paddingX}px</Label>
+                                        <SliderValue
+                                            value={layout.paddingX}
+                                            onChange={(paddingX) => setLayoutStyle({ paddingX })}
+                                            min={0}
+                                            max={48}
+                                            suffix="px"
+                                        />
                                     </ItemActions>
                                 </Item>
                                 <Item variant="muted">
@@ -536,7 +580,13 @@ export const KeycapSettings = () => {
                                             onValueChange={(value) => setLayoutStyle({ paddingY: value[0] })}
                                             className="w-40 h-8 mx-2"
                                         />
-                                        <Label className="w-[5ch] font-mono text-right">{layout.paddingY}px</Label>
+                                        <SliderValue
+                                            value={layout.paddingY}
+                                            onChange={(paddingY) => setLayoutStyle({ paddingY })}
+                                            min={0}
+                                            max={48}
+                                            suffix="px"
+                                        />
                                     </ItemActions>
                                 </Item>
                             </>
@@ -557,7 +607,13 @@ export const KeycapSettings = () => {
                                         onValueChange={(value) => setLayoutStyle({ iconGap: value[0] })}
                                         className="w-40 h-8 mx-2"
                                     />
-                                    <Label className="w-[5ch] font-mono text-right">{layout.iconGap}px</Label>
+                                    <SliderValue
+                                        value={layout.iconGap}
+                                        onChange={(iconGap) => setLayoutStyle({ iconGap })}
+                                        min={0}
+                                        max={48}
+                                        suffix="px"
+                                    />
                                 </ItemActions>
                             </Item>
                         }
@@ -577,7 +633,13 @@ export const KeycapSettings = () => {
                                         onValueChange={(value) => setLayoutStyle({ symbolGap: value[0] })}
                                         className="w-40 h-8 mx-2"
                                     />
-                                    <Label className="w-[5ch] font-mono text-right">{layout.symbolGap}px</Label>
+                                    <SliderValue
+                                        value={layout.symbolGap}
+                                        onChange={(symbolGap) => setLayoutStyle({ symbolGap })}
+                                        min={0}
+                                        max={32}
+                                        suffix="px"
+                                    />
                                 </ItemActions>
                             </Item>
                         }
@@ -598,7 +660,13 @@ export const KeycapSettings = () => {
                                     onValueChange={(value) => setLayoutStyle({ pbtPlateOverhangX: toEm(value[0]) })}
                                     className="w-40 h-8 mx-2"
                                 />
-                                <Label className="w-[5ch] font-mono text-right">{toPx(layout.pbtPlateOverhangX)}px</Label>
+                                <SliderValue
+                                    value={toPx(layout.pbtPlateOverhangX)}
+                                    onChange={(px) => setLayoutStyle({ pbtPlateOverhangX: toEm(px) })}
+                                    min={0}
+                                    max={40}
+                                    suffix="px"
+                                />
                             </ItemActions>
                         </Item>
                         <Item variant="muted">
@@ -615,7 +683,13 @@ export const KeycapSettings = () => {
                                     onValueChange={(value) => setLayoutStyle({ pbtPlateOverhangY: toEm(value[0]) })}
                                     className="w-40 h-8 mx-2"
                                 />
-                                <Label className="w-[5ch] font-mono text-right">{toPx(layout.pbtPlateOverhangY)}px</Label>
+                                <SliderValue
+                                    value={toPx(layout.pbtPlateOverhangY)}
+                                    onChange={(px) => setLayoutStyle({ pbtPlateOverhangY: toEm(px) })}
+                                    min={0}
+                                    max={40}
+                                    suffix="px"
+                                />
                             </ItemActions>
                         </Item>
                     </>
@@ -636,7 +710,13 @@ export const KeycapSettings = () => {
                                 onValueChange={(value) => setLayoutStyle({ lowProfilePlateOverhang: toEm(value[0]) })}
                                 className="w-40 h-8 mx-2"
                             />
-                            <Label className="w-[5ch] font-mono text-right">{toPx(layout.lowProfilePlateOverhang)}px</Label>
+                            <SliderValue
+                                value={toPx(layout.lowProfilePlateOverhang)}
+                                onChange={(px) => setLayoutStyle({ lowProfilePlateOverhang: toEm(px) })}
+                                min={0}
+                                max={40}
+                                suffix="px"
+                            />
                         </ItemActions>
                     </Item>
                 }
@@ -658,7 +738,13 @@ export const KeycapSettings = () => {
                                 onValueChange={(value) => setLayoutStyle({ keyGap: toEm(value[0]) })}
                                 className="w-40 h-8 mx-2"
                             />
-                            <Label className="w-[5ch] font-mono text-right">{toPx(layout.keyGap)}px</Label>
+                            <SliderValue
+                                value={toPx(layout.keyGap)}
+                                onChange={(px) => setLayoutStyle({ keyGap: toEm(px) })}
+                                min={0}
+                                max={40}
+                                suffix="px"
+                            />
                         </ItemActions>
                     </Item>
                 }
@@ -678,7 +764,13 @@ export const KeycapSettings = () => {
                                 onValueChange={(value) => setLayoutStyle({ historyGap: toEm(value[0]) })}
                                 className="w-40 h-8 mx-2"
                             />
-                            <Label className="w-[5ch] font-mono text-right">{toPx(layout.historyGap)}px</Label>
+                            <SliderValue
+                                value={toPx(layout.historyGap)}
+                                onChange={(px) => setLayoutStyle({ historyGap: toEm(px) })}
+                                min={0}
+                                max={40}
+                                suffix="px"
+                            />
                         </ItemActions>
                     </Item>
                 }
@@ -845,7 +937,13 @@ export const KeycapSettings = () => {
                             onValueChange={(value) => setBorderStyle({ radius: value[0] })}
                             className="w-40 h-8 mx-2"
                         />
-                        <Label htmlFor="borderRadius" className="w-[4ch] font-mono text-right">{(border.radius * 100).toFixed(0)}%</Label>
+                        <SliderValue
+                            value={Math.round(border.radius * 100)}
+                            onChange={(percent) => setBorderStyle({ radius: percent / 100 })}
+                            min={0}
+                            max={100}
+                            suffix="%"
+                        />
                     </ItemActions>
                 </Item>
                 <ItemGrid>
@@ -920,6 +1018,61 @@ export const KeycapSettings = () => {
                         </ItemActions>
                     </Item>
                 </ItemGrid>
+                {
+                    background.enabled && layout.autoSize &&
+                    <ItemGrid>
+                        <Item variant="muted">
+                            <ItemContent>
+                                <ItemTitle>{t('backgroundWidth', 'Background Width')}</ItemTitle>
+                                <ItemDescription>{t('backgroundWidthDescription', 'Grows or shrinks the background on the left and right, in em. Negative values shrink it.')}</ItemDescription>
+                            </ItemContent>
+                            <ItemActions>
+                                <Slider
+                                    min={-0.4}
+                                    max={2}
+                                    step={0.05}
+                                    value={[background.expandX]}
+                                    onValueChange={(value) => setBackgroundStyle({ expandX: value[0] })}
+                                    className="w-32 h-8 mx-2"
+                                />
+                                <SliderValue
+                                    value={background.expandX}
+                                    onChange={(expandX) => setBackgroundStyle({ expandX })}
+                                    min={-0.4}
+                                    max={2}
+                                    step={0.05}
+                                    decimals={2}
+                                    suffix="em"
+                                />
+                            </ItemActions>
+                        </Item>
+                        <Item variant="muted">
+                            <ItemContent>
+                                <ItemTitle>{t('backgroundHeight', 'Background Height')}</ItemTitle>
+                                <ItemDescription>{t('backgroundHeightDescription', 'Grows or shrinks the background at the top and bottom, in em. Negative values shrink it.')}</ItemDescription>
+                            </ItemContent>
+                            <ItemActions>
+                                <Slider
+                                    min={-0.4}
+                                    max={2}
+                                    step={0.05}
+                                    value={[background.expandY]}
+                                    onValueChange={(value) => setBackgroundStyle({ expandY: value[0] })}
+                                    className="w-32 h-8 mx-2"
+                                />
+                                <SliderValue
+                                    value={background.expandY}
+                                    onChange={(expandY) => setBackgroundStyle({ expandY })}
+                                    min={-0.4}
+                                    max={2}
+                                    step={0.05}
+                                    decimals={2}
+                                    suffix="em"
+                                />
+                            </ItemActions>
+                        </Item>
+                    </ItemGrid>
+                }
         </SettingsSection>
     </div>;
 }

@@ -62,7 +62,8 @@ export const FontPicker = ({ value, onChange }: FontPickerProps) => {
             <ComboboxContent>
                 <ComboboxEmpty>{t('noFontsFound', 'No fonts found.')}</ComboboxEmpty>
                 <ComboboxList>
-                    {options.map((fontFamily) => (
+                    {/* A function child draws the filtered list Base UI gives us. */}
+                    {(fontFamily: string) => (
                         <ComboboxItem
                             key={fontFamily}
                             value={fontFamily}
@@ -70,7 +71,7 @@ export const FontPicker = ({ value, onChange }: FontPickerProps) => {
                         >
                             {fontFamily}
                         </ComboboxItem>
-                    ))}
+                    )}
                 </ComboboxList>
             </ComboboxContent>
         </Combobox>
